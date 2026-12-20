@@ -1,0 +1,32 @@
+## Detecção
+ {
+  "runtime": "llama.cpp",
+  "build": "b1-f8437be",
+  "model_path": "qwen2.5-1.5b-instruct-q4_k_m.gguf",
+  "n_ctx": 8192
+}
+
+## Explicação estruturada: 8/10 válidas no schema
+latência ms: mediana 12648, p90 16029, máx 17013
+falhas/alertas: ['run 5: Saída do modelo fora do schema', 'run 8: Saída do modelo fora do schema']
+exemplo: {
+  "resumo": "Este look funciona porque é formal e adequado à reunião, mantendo-se neutro com um tom quente, e combina peças que se adaptam ao clima e temperatura.",
+  "por_que_funciona": [
+    "Formalidade adequada à reunião",
+    "Camada para 18°C",
+    "Neutros com um tom quente"
+  ],
+  "troca_sugerida": "Calça de alfaiataria azul-marinho, mocassim caramelo"
+}
+- 'Tenho uma reunião amanhã. O que posso vestir?' -> sugerir_look/festa ERRO (esperado sugerir_look/trabalho)
+- 'Como uso essa camisa de três maneiras?' -> sugerir_look/festa ERRO (esperado combinar_peca/nenhuma)
+- 'O que está faltando no meu guarda-roupa?' -> combinar_peca/festa ERRO (esperado lacunas/nenhuma)
+- 'Vou num casamento sábado à noite, me ajuda?' -> sugerir_look/casual ERRO (esperado sugerir_look/evento_formal)
+- 'Essa saia combina com o que eu já tenho?' -> combinar_peca/festa ERRO (esperado combinar_peca/nenhuma)
+
+## Classificação de intenção: 0/5 corretas
+
+## Chat livre: 1666 ms, uso {'completion_tokens': 31, 'prompt_tokens': 84, 'total_tokens': 115, 'prompt_tokens_details': {'cached_tokens': 0}}
+Use a camisa branca como base, com um decote alto e saias ou calças justas para dar um toque mais casual.
+
+## Concorrência (4 simultâneas): total 873 ms, individuais [769, 826, 825, 867]

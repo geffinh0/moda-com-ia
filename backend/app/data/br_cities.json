@@ -1,0 +1,194 @@
+{
+ "_fonte": "Capitais estaduais e Distrito Federal. Códigos de município do IBGE e coordenadas aproximadas (centro urbano, 2 casas decimais) — conferir com https://www.ibge.gov.br/explica/codigos-dos-municipios.php antes do lançamento.",
+ "cities": [
+  {
+   "code": "3550308",
+   "name": "São Paulo",
+   "uf": "SP",
+   "lat": -23.55,
+   "lon": -46.63
+  },
+  {
+   "code": "3304557",
+   "name": "Rio de Janeiro",
+   "uf": "RJ",
+   "lat": -22.91,
+   "lon": -43.17
+  },
+  {
+   "code": "3106200",
+   "name": "Belo Horizonte",
+   "uf": "MG",
+   "lat": -19.92,
+   "lon": -43.94
+  },
+  {
+   "code": "5300108",
+   "name": "Brasília",
+   "uf": "DF",
+   "lat": -15.79,
+   "lon": -47.88
+  },
+  {
+   "code": "2927408",
+   "name": "Salvador",
+   "uf": "BA",
+   "lat": -12.97,
+   "lon": -38.5
+  },
+  {
+   "code": "2304400",
+   "name": "Fortaleza",
+   "uf": "CE",
+   "lat": -3.73,
+   "lon": -38.52
+  },
+  {
+   "code": "2611606",
+   "name": "Recife",
+   "uf": "PE",
+   "lat": -8.05,
+   "lon": -34.88
+  },
+  {
+   "code": "4314902",
+   "name": "Porto Alegre",
+   "uf": "RS",
+   "lat": -30.03,
+   "lon": -51.23
+  },
+  {
+   "code": "4106902",
+   "name": "Curitiba",
+   "uf": "PR",
+   "lat": -25.43,
+   "lon": -49.27
+  },
+  {
+   "code": "1302603",
+   "name": "Manaus",
+   "uf": "AM",
+   "lat": -3.12,
+   "lon": -60.02
+  },
+  {
+   "code": "1501402",
+   "name": "Belém",
+   "uf": "PA",
+   "lat": -1.46,
+   "lon": -48.5
+  },
+  {
+   "code": "5208707",
+   "name": "Goiânia",
+   "uf": "GO",
+   "lat": -16.68,
+   "lon": -49.25
+  },
+  {
+   "code": "2111300",
+   "name": "São Luís",
+   "uf": "MA",
+   "lat": -2.53,
+   "lon": -44.3
+  },
+  {
+   "code": "2704302",
+   "name": "Maceió",
+   "uf": "AL",
+   "lat": -9.67,
+   "lon": -35.74
+  },
+  {
+   "code": "2408102",
+   "name": "Natal",
+   "uf": "RN",
+   "lat": -5.79,
+   "lon": -35.21
+  },
+  {
+   "code": "2211001",
+   "name": "Teresina",
+   "uf": "PI",
+   "lat": -5.09,
+   "lon": -42.8
+  },
+  {
+   "code": "2507507",
+   "name": "João Pessoa",
+   "uf": "PB",
+   "lat": -7.12,
+   "lon": -34.86
+  },
+  {
+   "code": "2800308",
+   "name": "Aracaju",
+   "uf": "SE",
+   "lat": -10.91,
+   "lon": -37.07
+  },
+  {
+   "code": "5002704",
+   "name": "Campo Grande",
+   "uf": "MS",
+   "lat": -20.47,
+   "lon": -54.62
+  },
+  {
+   "code": "5103403",
+   "name": "Cuiabá",
+   "uf": "MT",
+   "lat": -15.6,
+   "lon": -56.1
+  },
+  {
+   "code": "4205407",
+   "name": "Florianópolis",
+   "uf": "SC",
+   "lat": -27.6,
+   "lon": -48.55
+  },
+  {
+   "code": "3205309",
+   "name": "Vitória",
+   "uf": "ES",
+   "lat": -20.32,
+   "lon": -40.34
+  },
+  {
+   "code": "1100205",
+   "name": "Porto Velho",
+   "uf": "RO",
+   "lat": -8.76,
+   "lon": -63.9
+  },
+  {
+   "code": "1200401",
+   "name": "Rio Branco",
+   "uf": "AC",
+   "lat": -9.97,
+   "lon": -67.81
+  },
+  {
+   "code": "1600303",
+   "name": "Macapá",
+   "uf": "AP",
+   "lat": 0.03,
+   "lon": -51.07
+  },
+  {
+   "code": "1400100",
+   "name": "Boa Vista",
+   "uf": "RR",
+   "lat": 2.82,
+   "lon": -60.67
+  },
+  {
+   "code": "1721000",
+   "name": "Palmas",
+   "uf": "TO",
+   "lat": -10.18,
+   "lon": -48.33
+  }
+ ]
+}
