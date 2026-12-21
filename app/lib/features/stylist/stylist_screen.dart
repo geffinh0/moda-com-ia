@@ -115,7 +115,8 @@ class _StylistScreenState extends ConsumerState<StylistScreen> {
     final t = Theme.of(context).textTheme;
     return Scaffold(
       appBar: AppBar(
-        title: Text('Stylist', style: display(26)),
+        toolbarHeight: 64,
+        title: Text('Stylist', style: display(30)),
         actions: [
           if (_msgs.isNotEmpty)
             IconButton(
@@ -136,7 +137,7 @@ class _StylistScreenState extends ConsumerState<StylistScreen> {
                   ? ListView(
                       padding: const EdgeInsets.fromLTRB(20, Space.md, 20, Space.xl),
                       children: [
-                        Text('Pergunte sobre o seu guarda-roupa.', style: display(30)),
+                        Text('Pergunte sobre o seu guarda-roupa.', style: display(30, height: 1.1)),
                         const SizedBox(height: Space.md),
                         Text(
                           'Eu monto looks só com peças que você cadastrou, considerando ocasião, clima e seu estilo. '
@@ -144,17 +145,17 @@ class _StylistScreenState extends ConsumerState<StylistScreen> {
                           style: t.bodyMedium?.copyWith(color: AppColors.inkMuted),
                         ),
                         const SizedBox(height: Space.xl),
+                        // Questions set like the contents page of a magazine.
                         for (final s in _starters)
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: Space.sm),
-                            child: Surface(
-                              padding: const EdgeInsets.symmetric(horizontal: Space.lg, vertical: Space.md),
+                          Semantics(
+                            button: true,
+                            child: InkWell(
                               onTap: () => _send(s),
-                              child: Row(
-                                children: [
-                                  Expanded(child: Text(s, style: t.bodyLarge)),
-                                  const Icon(LucideIcons.arrowUpRight, size: 18, color: AppColors.inkMuted),
-                                ],
+                              child: Container(
+                                constraints: const BoxConstraints(minHeight: minTouch),
+                                padding: const EdgeInsets.symmetric(vertical: Space.md),
+                                decoration: const BoxDecoration(border: Border(top: BorderSide(color: AppColors.line))),
+                                child: Text(s, style: display(21, italic: true, height: 1.25)),
                               ),
                             ),
                           ),
@@ -170,7 +171,7 @@ class _StylistScreenState extends ConsumerState<StylistScreen> {
                     )
                   : ListView.builder(
                       controller: _scroll,
-                      padding: const EdgeInsets.fromLTRB(16, Space.md, 16, Space.lg),
+                      padding: const EdgeInsets.fromLTRB(20, Space.md, 20, Space.lg),
                       itemCount: _msgs.length + (_sending ? 1 : 0),
                       itemBuilder: (_, i) => i == _msgs.length ? const _Typing() : _Bubble(_msgs[i]),
                     ),
@@ -192,7 +193,7 @@ class _StylistScreenState extends ConsumerState<StylistScreen> {
                     ),
                   ),
                   const SizedBox(width: Space.sm),
-                  IconButton.filled(tooltip: 'Enviar', onPressed: _sending ? null : () => _send(), icon: const Icon(LucideIcons.arrowUp)),
+                  TextButton(onPressed: _sending ? null : () => _send(), child: const Text('Perguntar')),
                 ],
               ),
             ),
@@ -218,38 +219,45 @@ class _Typing extends StatelessWidget {
   );
 }
 
+/// The conversation set as an interview, not chat bubbles: the question as a
+/// pull quote with a brass rule, the answer as a text column, looks on the table.
 class _Bubble extends StatelessWidget {
   const _Bubble(this.m);
   final _Msg m;
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context).textTheme;
     final mine = m.role == 'user';
-    final bubble = Container(
-      constraints: const BoxConstraints(maxWidth: 560),
-      padding: const EdgeInsets.symmetric(horizontal: Space.lg, vertical: Space.md),
-      decoration: BoxDecoration(
-        color: mine ? AppColors.raised : (m.failed ? AppColors.errorTint : AppColors.surface),
-        border: mine ? null : Border.all(color: AppColors.line),
-        borderRadius: BorderRadius.only(
-          topLeft: Radii.md,
-          topRight: Radii.md,
-          bottomLeft: mine ? Radii.md : Radius.zero,
-          bottomRight: mine ? Radius.zero : Radii.md,
+    if (mine) {
+      return Semantics(
+        label: 'Você perguntou: ${m.content}',
+        excludeSemantics: true,
+        child: Padding(
+          padding: const EdgeInsets.only(top: Space.xl, bottom: Space.md),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(width: 2, height: 44, margin: const EdgeInsets.only(top: 4, right: Space.md), color: Couture.brass),
+              Expanded(child: Text(m.content, style: display(22, italic: true, height: 1.25))),
+            ],
+          ),
         ),
-      ),
-      child: SelectableText(m.content, style: t.bodyLarge?.copyWith(color: AppColors.ink)),
-    );
+      );
+    }
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: Space.sm),
+      padding: const EdgeInsets.only(bottom: Space.lg),
       child: Column(
-        crossAxisAlignment: mine ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          bubble,
-          if (!mine && m.context != null) _ContextLine(m.context!, m.generatedBy),
+          ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 560),
+            child: m.failed
+                ? Notice(m.content, kind: NoticeKind.error)
+                : SelectableText(m.content, style: ui(16, color: AppColors.ink, height: 1.6)),
+          ),
+          if (m.context != null) _ContextLine(m.context!, m.generatedBy),
           for (final o in m.outfits)
             Padding(
-              padding: const EdgeInsets.only(top: Space.md),
+              padding: const EdgeInsets.only(top: Space.xl),
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 560),
                 child: LiveOutfitCard(outfit: o, compact: true, onPieceTap: (p) => context.push('/peca/${p.item.id}')),
@@ -276,9 +284,9 @@ class _ContextLine extends StatelessWidget {
     ];
     final by = (generatedBy ?? '').startsWith('ia') ? 'texto por IA' : 'texto por regras';
     return Padding(
-      padding: const EdgeInsets.only(top: 6, left: 4),
+      padding: const EdgeInsets.only(top: Space.sm),
       child: Text(
-        'Baseado em: ${parts.isEmpty ? 'seu guarda-roupa' : parts.join(' · ')} — $by',
+        'Baseado em ${parts.isEmpty ? 'seu guarda-roupa' : parts.join(', ')}; $by.',
         style: Theme.of(context).textTheme.bodySmall,
       ),
     );
