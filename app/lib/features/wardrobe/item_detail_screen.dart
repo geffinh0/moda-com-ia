@@ -150,7 +150,7 @@ class ItemDetailScreen extends ConsumerWidget {
         ref.invalidate(itemProvider(id));
       } else {
         await api.delete('/wardrobe/$id');
-        if (context.mounted) context.pop();
+        if (context.mounted) leave(context, '/guarda-roupa');
       }
       invalidateWardrobe(ref);
     }, success: photo ? 'Foto apagada.' : 'Peça excluída.');

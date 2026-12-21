@@ -1,3 +1,4 @@
+import 'package:go_router/go_router.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
@@ -306,4 +307,10 @@ Future<void> runAction(BuildContext context, Future<void> Function() action, {St
   } catch (e) {
     if (context.mounted) showMessage(context, ApiClient.toApiException(e).message);
   }
+}
+
+/// Close the current screen; if it was opened with `go` (nothing to pop), go to [fallback].
+void leave(BuildContext context, [String fallback = '/hoje']) {
+  final router = GoRouter.of(context);
+  router.canPop() ? router.pop() : router.go(fallback);
 }

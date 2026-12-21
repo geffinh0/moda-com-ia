@@ -118,8 +118,9 @@ ThemeData buildTheme() {
       height: 68,
       labelTextStyle: WidgetStateProperty.resolveWith(
         (s) => ui(
-          12,
-          weight: s.contains(WidgetState.selected) ? FontWeight.w700 : FontWeight.w500,
+          11.5,
+          letter: -0.1,
+          weight: FontWeight.w500, // same weight: bold "Guarda-roupa" wraps at 390px
           color: s.contains(WidgetState.selected) ? AppColors.deepForest : AppColors.muted,
         ),
       ),

@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -145,7 +146,7 @@ class _Insights extends StatelessWidget {
         ),
         if (under.isNotEmpty) ...[
           const SizedBox(height: Space.xl),
-          Text('Pouco usadas — que tal dar uma chance?', style: t.titleSmall),
+          Text('Paradas há mais de 60 dias — que tal dar uma chance?', style: t.titleSmall),
           const SizedBox(height: Space.sm),
           for (final u in under.take(4))
             ListTile(
@@ -153,7 +154,11 @@ class _Insights extends StatelessWidget {
               minTileHeight: 52,
               leading: const Icon(LucideIcons.hourglass, size: 20, color: AppColors.clayDeep),
               title: Text(u['name']),
-              subtitle: Text(u['wear_count'] == 0 ? 'Nunca registrada como usada' : 'Usada ${u['wear_count']}x'),
+              subtitle: Text(
+                u['wear_count'] == 0
+                    ? 'Nunca registrada como usada'
+                    : 'Usada ${u['wear_count']}x · última vez em ${_date(u['last_worn_at'])}',
+              ),
               trailing: const Icon(LucideIcons.chevronRight, size: 18),
               onTap: () => context.push('/peca/${u['id']}'),
             ),
@@ -206,3 +211,5 @@ class _Stat extends StatelessWidget {
     ),
   );
 }
+
+String _date(String? iso) => iso == null ? '—' : DateFormat("d 'de' MMM", 'pt_BR').format(DateTime.parse(iso));

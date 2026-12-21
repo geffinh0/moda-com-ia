@@ -68,7 +68,7 @@ class _OnboardingState extends ConsumerState<OnboardingScreen> {
       if (!mounted) return;
       if (widget.editing) {
         showMessage(context, 'Perfil de estilo atualizado.');
-        context.pop();
+        leave(context, '/perfil');
       } else {
         setState(() => _step = _steps.length); // completion page
       }
@@ -100,7 +100,14 @@ class _OnboardingState extends ConsumerState<OnboardingScreen> {
           onRetry: () => ref.invalidate(styleProfileProvider),
           data: (profile) {
             _load(profile, me);
-            if (_step >= _steps.length) return _Done(onAdd: () => context.go('/peca/nova'), onLater: () => context.go('/hoje'));
+            if (_step >= _steps.length) {
+              return _Done(
+                onAdd: () => context
+                  ..go('/guarda-roupa')
+                  ..push('/peca/nova'),
+                onLater: () => context.go('/hoje'),
+              );
+            }
             return Column(
               children: [
                 Padding(

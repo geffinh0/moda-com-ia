@@ -204,6 +204,7 @@ class _AuthFormState extends ConsumerState<AuthFormScreen> {
                       decoration: InputDecoration(
                         labelText: 'Senha',
                         helperText: reg ? 'Mínimo de 10 caracteres, com letra maiúscula e número.' : null,
+                        helperMaxLines: 2,
                         suffixIcon: IconButton(
                           tooltip: _obscure ? 'Mostrar senha' : 'Ocultar senha',
                           icon: Icon(_obscure ? LucideIcons.eye : LucideIcons.eyeOff),

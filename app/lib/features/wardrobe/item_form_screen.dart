@@ -1,5 +1,4 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
@@ -216,7 +215,7 @@ class _ItemFormState extends ConsumerState<ItemFormScreen> {
       invalidateWardrobe(ref);
       if (!mounted) return;
       showMessage(context, isEdit ? 'Peça atualizada.' : 'Peça adicionada ao guarda-roupa.');
-      context.pop();
+      leave(context, '/guarda-roupa');
     } catch (e) {
       if (mounted) showMessage(context, ApiClient.toApiException(e).message);
     } finally {

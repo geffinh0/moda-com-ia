@@ -148,26 +148,30 @@ class _WardrobeScreenState extends ConsumerState<WardrobeScreen> {
                 ),
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(20, Space.sm, 12, Space.md),
+                  padding: const EdgeInsets.fromLTRB(0, Space.sm, 12, Space.md),
                   child: Row(
                     children: [
                       Expanded(
-                        child: Wrap(
-                          spacing: Space.sm,
-                          children: [
-                            for (final (k, l, i) in const [
-                              ('favoritos', 'Favoritas', LucideIcons.heart),
-                              ('lavar', 'Para lavar', LucideIcons.washingMachine),
-                              ('parados', 'Paradas há 60 dias', LucideIcons.hourglass),
-                              ('arquivadas', 'Arquivadas', LucideIcons.archive),
-                            ])
-                              FilterChip(
-                                avatar: Icon(i, size: 16),
-                                label: Text(l),
-                                selected: q.filter == k,
-                                onSelected: (v) => _setQuery(v ? q.copy(filter: k) : q.copy(clearFilter: true)),
-                              ),
-                          ],
+                        child: SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          padding: const EdgeInsets.only(left: 20),
+                          child: Row(
+                            spacing: Space.sm,
+                            children: [
+                              for (final (k, l, i) in const [
+                                ('favoritos', 'Favoritas', LucideIcons.heart),
+                                ('lavar', 'Para lavar', LucideIcons.washingMachine),
+                                ('parados', 'Paradas há 60 dias', LucideIcons.hourglass),
+                                ('arquivadas', 'Arquivadas', LucideIcons.archive),
+                              ])
+                                FilterChip(
+                                  avatar: Icon(i, size: 16),
+                                  label: Text(l),
+                                  selected: q.filter == k,
+                                  onSelected: (v) => _setQuery(v ? q.copy(filter: k) : q.copy(clearFilter: true)),
+                                ),
+                            ],
+                          ),
                         ),
                       ),
                       PopupMenuButton<String>(
