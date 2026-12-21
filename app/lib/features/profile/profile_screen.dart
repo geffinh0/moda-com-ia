@@ -30,27 +30,41 @@ class ProfileScreen extends ConsumerWidget {
             const SizedBox(height: Space.sm),
             Semantics(header: true, child: Text(name ?? 'Perfil', style: display(36))),
             const SizedBox(height: 4),
-            Text([me?['email'], ?city].join(' · '), style: t.bodySmall),
+            Text([me?['email'], ?city].join(', '), style: t.bodySmall),
             const SizedBox(height: Space.xl),
-            Surface(
-              color: AppColors.raised,
-              onTap: () => context.push('/estilo'),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Text('Seu estilo', style: t.titleMedium),
-                      const Spacer(),
-                      const Icon(LucideIcons.pencil, size: 18, color: AppColors.inkStrong),
-                    ],
+            // Style written on a garment label: bone cloth, stitched edge.
+            Semantics(
+              button: true,
+              label: 'Seu estilo: ${tags.isEmpty ? 'ainda não definido' : tags.take(6).join(', ')}. Editar',
+              excludeSemantics: true,
+              child: InkWell(
+                onTap: () => context.push('/estilo'),
+                child: Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.fromLTRB(Space.lg, Space.md, Space.lg, Space.lg),
+                  decoration: const BoxDecoration(color: Couture.bone),
+                  child: Container(
+                    padding: const EdgeInsets.all(Space.md),
+                    decoration: BoxDecoration(border: Border.all(color: Couture.taupe, width: 0.8)),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Text('Seu estilo', style: display(22, italic: true, color: Couture.obsidian)),
+                            const Spacer(),
+                            Text('Editar', style: ui(14, weight: FontWeight.w700, color: Couture.deepForest)),
+                          ],
+                        ),
+                        const SizedBox(height: Space.sm),
+                        Text(
+                          tags.isEmpty ? 'Conte como você gosta de se vestir para sugestões mais certeiras.' : tags.take(6).join(', '),
+                          style: ui(15, color: Couture.obsidian, height: 1.45),
+                        ),
+                      ],
+                    ),
                   ),
-                  const SizedBox(height: Space.sm),
-                  Text(
-                    tags.isEmpty ? 'Conte como você gosta de se vestir para sugestões mais certeiras.' : tags.take(6).join(' · '),
-                    style: t.bodyMedium,
-                  ),
-                ],
+                ),
               ),
             ),
             const SizedBox(height: Space.xl),
@@ -60,7 +74,7 @@ class ProfileScreen extends ConsumerWidget {
                 _Row(
                   icon: LucideIcons.ruler,
                   title: 'Medidas',
-                  subtitle: 'Privadas — usadas só para tamanhos',
+                  subtitle: 'Privadas, usadas só para tamanhos',
                   onTap: () => context.push('/medidas'),
                 ),
                 _Row(icon: LucideIcons.palette, title: 'Coloração pessoal', onTap: () => context.push('/cores')),
@@ -141,16 +155,10 @@ class _Group extends StatelessWidget {
   const _Group({required this.children});
   final List<Widget> children;
   @override
-  Widget build(BuildContext context) => Surface(
-    padding: EdgeInsets.zero,
-    child: Column(
-      children: [
-        for (final (i, c) in children.indexed) ...[if (i > 0) const Divider(height: 1, indent: 56), c],
-      ],
-    ),
-  );
+  Widget build(BuildContext context) => Column(children: children);
 }
 
+/// A plain line of the account page: hairline above, title, one sentence.
 class _Row extends StatelessWidget {
   const _Row({required this.icon, required this.title, this.subtitle, required this.onTap});
   final IconData icon;
@@ -158,12 +166,33 @@ class _Row extends StatelessWidget {
   final String? subtitle;
   final VoidCallback onTap;
   @override
-  Widget build(BuildContext context) => ListTile(
-    minTileHeight: 56,
-    leading: Icon(icon, color: AppColors.accent),
-    title: Text(title),
-    subtitle: subtitle == null ? null : Text(subtitle!),
-    trailing: const Icon(LucideIcons.chevronRight, size: 18, color: AppColors.inkMuted),
-    onTap: onTap,
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    label: subtitle == null ? title : '$title. $subtitle',
+    excludeSemantics: true,
+    child: InkWell(
+      onTap: onTap,
+      child: Container(
+        width: double.infinity,
+        constraints: const BoxConstraints(minHeight: 56),
+        padding: const EdgeInsets.symmetric(vertical: Space.md),
+        decoration: const BoxDecoration(border: Border(top: BorderSide(color: AppColors.line))),
+        child: Row(
+          children: [
+            Icon(icon, size: 18, color: AppColors.inkMuted),
+            const SizedBox(width: Space.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: ui(16, weight: FontWeight.w600, color: AppColors.ink)),
+                  if (subtitle != null) Text(subtitle!, style: ui(13.5, color: AppColors.inkMuted)),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
   );
 }

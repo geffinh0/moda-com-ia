@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/api_client.dart';
 import '../../core/providers.dart';
 import '../../design/components/basics.dart';
+import '../../design/components/cutting_table.dart';
 import '../../design/tokens.dart';
 
 /// Explains the value before asking for any personal data.
@@ -28,43 +29,45 @@ class WelcomeScreen extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const SizedBox(height: Space.xxl),
-                      const Eyebrow('Seu stylist pessoal'),
-                      const SizedBox(height: Space.md),
-                      Semantics(
-                        header: true,
-                        child: Text.rich(
-                          TextSpan(
-                            children: [
-                              TextSpan(text: 'Vista-se melhor com o que você ', style: display(44)),
-                              TextSpan(
-                                text: 'já tem',
-                                style: display(44, italic: true, color: AppColors.accent),
+                      const SizedBox(height: Space.xl),
+                      // The promise written on the cutting table.
+                      ClipRRect(
+                        borderRadius: const BorderRadius.all(Radii.lg),
+                        child: Stack(
+                          children: [
+                            const Positioned.fill(child: TableSurface()),
+                            Padding(
+                              padding: const EdgeInsets.fromLTRB(Space.xl, Space.xl, Space.xl, Space.xxl),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Eyebrow('Seu stylist pessoal'),
+                                  const SizedBox(height: Space.md),
+                                  Semantics(
+                                    header: true,
+                                    child: Text.rich(
+                                      TextSpan(
+                                        children: [
+                                          TextSpan(text: 'Vista-se melhor com o que você ', style: display(40, height: 1.08)),
+                                          TextSpan(text: 'já tem', style: display(40, italic: true, color: AppColors.accent, height: 1.08)),
+                                          TextSpan(text: '.', style: display(40, height: 1.08)),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(height: Space.md),
+                                  Text('E compre com mais segurança quando precisar.', style: t.bodyLarge),
+                                ],
                               ),
-                              TextSpan(text: '.', style: display(44)),
-                            ],
-                          ),
+                            ),
+                          ],
                         ),
                       ),
-                      const SizedBox(height: Space.lg),
-                      Text('E compre com mais segurança quando precisar.', style: t.bodyLarge?.copyWith(color: AppColors.inkMuted)),
-                      const SizedBox(height: Space.xxl),
-                      const _Value(LucideIcons.sun, 'Um look por dia', 'Montado com as suas peças, a ocasião e o clima — e explicado.'),
-                      const _Value(
-                        LucideIcons.shirt,
-                        'Guarda-roupa digital',
-                        'Fotografe ou cadastre à mão. Você confirma tudo que a IA sugerir.',
-                      ),
-                      const _Value(
-                        LucideIcons.ruler,
-                        'Tamanho com evidência',
-                        'Só sugerimos tamanho quando há tabela da marca — e dizemos a fonte.',
-                      ),
-                      const _Value(
-                        LucideIcons.shieldCheck,
-                        'Privacidade primeiro',
-                        'Medidas e fotos são opcionais. Exporte ou apague tudo quando quiser.',
-                      ),
+                      const SizedBox(height: Space.xl),
+                      const _Value('Um look por dia', 'Montado com as suas peças, a ocasião e o clima, e explicado.'),
+                      const _Value('Guarda-roupa digital', 'Fotografe ou cadastre à mão. Você confirma tudo que a IA sugerir.'),
+                      const _Value('Tamanho com evidência', 'Só sugerimos tamanho quando há tabela da marca, e dizemos a fonte.'),
+                      const _Value('Privacidade primeiro', 'Medidas e fotos são opcionais. Exporte ou apague tudo quando quiser.'),
                       const SizedBox(height: Space.xxl),
                       SizedBox(
                         width: double.infinity,
@@ -89,32 +92,19 @@ class WelcomeScreen extends StatelessWidget {
 }
 
 class _Value extends StatelessWidget {
-  const _Value(this.icon, this.title, this.text);
-  final IconData icon;
+  const _Value(this.title, this.text);
   final String title, text;
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: Space.lg),
-    child: Row(
+  Widget build(BuildContext context) => Container(
+    width: double.infinity,
+    padding: const EdgeInsets.symmetric(vertical: Space.md),
+    decoration: const BoxDecoration(border: Border(top: BorderSide(color: AppColors.line))),
+    child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Container(
-          width: 40,
-          height: 40,
-          decoration: const BoxDecoration(color: AppColors.raised, borderRadius: BorderRadius.all(Radii.md)),
-          child: Icon(icon, size: 20, color: AppColors.inkStrong),
-        ),
-        const SizedBox(width: Space.md),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(title, style: Theme.of(context).textTheme.titleSmall),
-              const SizedBox(height: 2),
-              Text(text, style: Theme.of(context).textTheme.bodySmall),
-            ],
-          ),
-        ),
+        Text(title, style: display(20, italic: true)),
+        const SizedBox(height: 2),
+        Text(text, style: ui(14, color: AppColors.inkMuted, height: 1.4)),
       ],
     ),
   );

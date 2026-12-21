@@ -184,7 +184,7 @@ class _ColorState extends ConsumerState<ColorAnalysisScreen> {
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, Space.md, 20, Space.xxxl),
       children: [
-        const Eyebrow('Opcional · preliminar'),
+        const Eyebrow('Opcional e preliminar'),
         const SizedBox(height: Space.sm),
         Text('Descubra cores que favorecem você.', style: display(34)),
         const SizedBox(height: Space.md),
@@ -348,12 +348,12 @@ class _Result extends ConsumerWidget {
   final VoidCallback onRedo;
 
   static const _directions = {
-    'quente_claro': 'Quente · claro',
-    'quente_profundo': 'Quente · profundo',
-    'frio_claro': 'Frio · claro',
-    'frio_profundo': 'Frio · profundo',
-    'neutro_claro': 'Neutro · claro',
-    'neutro_profundo': 'Neutro · profundo',
+    'quente_claro': 'Quente e claro',
+    'quente_profundo': 'Quente e profundo',
+    'frio_claro': 'Frio e claro',
+    'frio_profundo': 'Frio e profundo',
+    'neutro_claro': 'Neutro e claro',
+    'neutro_profundo': 'Neutro e profundo',
   };
 
   @override
@@ -405,7 +405,7 @@ class _Result extends ConsumerWidget {
       children: [
         Row(children: [const Eyebrow('Sua paleta'), const Spacer(), ConfidenceBadge(r['confidence'])]),
         const SizedBox(height: Space.sm),
-        Text(r['result_label'] ?? '', style: display(30)),
+        Text((r['result_label'] as String? ?? '').replaceAll(' · ', ', '), style: display(30)),
         if (palette['season_approx'] != null) ...[
           const SizedBox(height: Space.sm),
           Text('Aproximação no sistema de estações: ${palette['season_approx']}', style: t.bodyMedium?.copyWith(color: AppColors.inkMuted)),

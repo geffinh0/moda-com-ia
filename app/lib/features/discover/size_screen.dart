@@ -89,7 +89,7 @@ class _SizeState extends ConsumerState<SizeAssistantScreen> {
                       child: Text(
                         measurements.isEmpty
                             ? 'Você ainda não informou suas medidas. Toque para adicionar.'
-                            : 'Suas medidas: ${measurements.map((m) => '${m['label']} ${(m['value'] as num).round()} ${m['unit']}').join(' · ')}',
+                            : 'Suas medidas: ${measurements.map((m) => '${m['label']} ${(m['value'] as num).round()} ${m['unit']}').join(', ')}',
                         style: t.bodyMedium,
                       ),
                     ),
@@ -137,11 +137,11 @@ class _SizeState extends ConsumerState<SizeAssistantScreen> {
                                   [
                                     cat?.label(cat.categories, c['category']) ?? c['category'],
                                     if (c['line'] != null) c['line'],
-                                  ].join(' · '),
+                                  ].join(', '),
                                 ),
                                 subtitle: Text(
-                                  '${c['measurement_basis'] == 'body' ? 'Medidas do corpo' : 'Medidas da peça'} · conferida em ${c['checked_at']}'
-                                  '${c['status'] == 'demo' ? ' · DEMONSTRAÇÃO' : ''}',
+                                  '${c['measurement_basis'] == 'body' ? 'Medidas do corpo' : 'Medidas da peça'}, conferida em ${c['checked_at']}'
+                                  '${c['status'] == 'demo' ? '. Tabela de demonstração' : ''}',
                                 ),
                               ),
                           ],
@@ -258,8 +258,8 @@ class _SizeResult extends StatelessWidget {
             ),
           const Divider(height: Space.xl),
           Text(
-            'Fonte: tabela ${chart['brand']} · ${chart['source_type']} · conferida em ${chart['checked_at']}'
-            '${chart['status'] == 'demo' ? ' · tabela fictícia de demonstração' : ''}',
+            'Fonte: tabela ${chart['brand']}, ${chart['source_type']}, conferida em ${chart['checked_at']}'
+            '${chart['status'] == 'demo' ? '. Tabela fictícia de demonstração' : ''}',
             style: t.bodySmall,
           ),
         ],

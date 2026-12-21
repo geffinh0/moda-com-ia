@@ -188,12 +188,12 @@ class _OnboardingState extends ConsumerState<OnboardingScreen> {
     switch (_step) {
       case 0:
         return [
-          _title('1 · Objetivos', 'O que você quer do seu stylist?', 'Escolha quantos quiser. Isso orienta as sugestões, não limita.'),
+          _title('Objetivos', 'O que você quer do seu stylist?', 'Escolha quantos quiser. Isso orienta as sugestões, não limita.'),
           ChoiceWrap(options: plain(c.styleGoals), selected: goals, onChanged: (v) => setState(() => goals = v)),
         ];
       case 1:
         return [
-          _title('2 · Rotina', 'Para quais ocasiões você se veste com frequência?', 'Usamos isso para priorizar looks e apontar lacunas.'),
+          _title('Rotina', 'Para quais ocasiões você se veste com frequência?', 'Usamos isso para priorizar looks e apontar lacunas.'),
           ChoiceWrap(
             options: [for (final o in c.occasions) (o.key, o.label)],
             selected: occasions,
@@ -209,7 +209,7 @@ class _OnboardingState extends ConsumerState<OnboardingScreen> {
         ];
       case 2:
         return [
-          _title('3 · Estilo', 'Quais estilos têm a sua cara?', 'Marque os que você gosta. Na segunda lista, os que prefere evitar.'),
+          _title('Estilo', 'Quais estilos têm a sua cara?', 'Marque os que você gosta. Na segunda lista, os que prefere evitar.'),
           ChoiceWrap(
             options: plain(c.styleTags),
             selected: liked,
@@ -231,7 +231,7 @@ class _OnboardingState extends ConsumerState<OnboardingScreen> {
       case 3:
         return [
           _title(
-            '4 · Caimento e conforto',
+            'Caimento e conforto',
             'Como você gosta que a roupa vista?',
             'Não existe certo ou errado — é sobre como você se sente bem.',
           ),
@@ -249,14 +249,14 @@ class _OnboardingState extends ConsumerState<OnboardingScreen> {
       case 4:
         final opts = [for (final o in c.colors) (o.key, o.label)];
         return [
-          _title('5 · Cores', 'Cores que você ama usar', 'Você pode refinar depois com a análise de coloração (opcional).'),
+          _title('Cores', 'Cores que você ama usar', 'Você pode refinar depois com a análise de coloração (opcional).'),
           _ColorPicker(colors: c.colors, selected: colors, onChanged: (v) => setState(() => (colors = v, avoided = avoided.difference(v)))),
           _label('Cores que prefere evitar'),
           ChoiceWrap(options: opts, selected: avoided, onChanged: (v) => setState(() => (avoided = v, colors = colors.difference(v)))),
         ];
       default:
         return [
-          _title('6 · Clima', 'Em que cidade você está?', 'Usamos só a cidade para buscar a previsão — nunca sua localização exata.'),
+          _title('Clima', 'Em que cidade você está?', 'Usamos só a cidade para buscar a previsão — nunca sua localização exata.'),
           DropdownButtonFormField<String>(
             initialValue: city,
             isExpanded: true,
