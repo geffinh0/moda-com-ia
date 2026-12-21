@@ -19,7 +19,7 @@
 |---|---|---|---|
 | 1 | Conta e onboarding | cadastro com aceite de termos; 6 etapas puláveis (objetivos, rotina, estilo, caimento/conforto, cores, cidade); editável depois | pronto |
 | 2 | Guarda-roupa digital | cadastro manual em ~20 s; com foto: EXIF removido, cores/estampa sugeridas e marcadas; busca, filtros (categoria, favoritas, lavar, paradas 60 d, arquivadas), ordenação; detalhe com lavanderia, "usei hoje", histórico, arquivar, apagar foto/peça | pronto |
-| 3 | "O que vestir hoje?" | escolha de ocasião; até 3 looks com motivos; clima quando disponível (e aviso quando não); salvar, "vou usar", trocar peça, outro look, opinar, explicação por IA opcional | pronto (clima depende de liberar rede) |
+| 3 | "O que vestir hoje?" | escolha de ocasião; até 3 looks com motivos; clima quando disponível (e aviso quando não); salvar, "vou usar", trocar peça, outro look, opinar, explicação por IA opcional | pronto (clima real verificado com MET Norway) |
 | 4 | Stylist (chat) | responde com looks do guarda-roupa real; mostra em que se baseou e se o texto é de IA ou regras; não inventa peças | pronto |
 | 5 | Coloração | consentimento; amostras tocadas na selfie no aparelho; paleta com confiança ≤ média e limitações; corrigir/apagar | pronto (precisão a validar com usuários) |
 | 6 | Assistente de tamanho | só com tabela verificada; status honestos; fonte e data exibidas; medidas opcionais com instrução de medição | pronto no código; **sem tabelas reais de marcas** (pendente de fonte/permissão) |

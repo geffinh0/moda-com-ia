@@ -16,7 +16,7 @@ Data: 2026-12-20/21. Executada no início do trabalho, conforme a seção 19 do 
 | Docker | daemon indisponível | Compose documentado em DEPLOYMENT, não executado aqui |
 | Flutter / Dart | 3.50.3 / 3.14.3 | Material desacoplado (`material_ui`) adotado |
 | Navegador | Chromium + Playwright | capturas e testes de fluxo do build web |
-| Rede | proxy com lista de permissões | GitHub, registries de pacotes e Google Fonts liberados; **`api.met.no` e `api.open-meteo.com` bloqueados** |
+| Rede | proxy com lista de permissões | GitHub, registries de pacotes e Google Fonts liberados; `api.met.no` e `api.open-meteo.com` inicialmente bloqueados → liberados no ambiente com aprovação (2026-12-21) |
 | GitHub | escopo restrito ao repositório | releases de terceiros bloqueados → llama.cpp compilado do código-fonte |
 
 ## Integração com o Qwen da VPS
@@ -35,7 +35,7 @@ Repositórios clonados e lidos (anônimo, somente leitura): `anthropics/skills` 
 ## Riscos identificados na auditoria
 
 1. Endpoint e capacidade real da VPS desconhecidos (latência em produção pode ser pior que a local).
-2. Clima indisponível neste ambiente (rede).
+2. Clima indisponível neste ambiente (rede) — resolvido ao liberar os hosts.
 3. Ausência de tabelas de tamanho reais com permissão de uso.
 4. Revisão jurídica (LGPD, termos, política) não realizada.
 5. Build iOS não validável sem macOS.

@@ -32,6 +32,7 @@ Playwright dirigindo o build web (`flutter build web`) contra a API em execuçã
 - cadastro → onboarding completo → "Adicionar primeira peça" → salvar → peça listada ("1 peça");
 - login demo → montar looks (3 sugestões) → ocasião "Trabalho" → explicação por IA (200, ~19 s em CPU compartilhada);
 - stylist: "O que vestir para um jantar hoje?" → resposta do modelo com looks (200, ~16 s);
+- **clima real** (após liberar `api.met.no` no ambiente): São Paulo 23 °C, chuva fraca, via MET Norway; os looks vieram marcados como ajustados ao clima e a sandália aberta foi excluída com o aviso "Ficaram de fora: 1 por calçado aberto em dia de chuva";
 - todas as abas e telas empilhadas renderizadas; árvore de acessibilidade inspecionada (chips como caixas de seleção rotuladas).
 
 Defeitos encontrados por esses testes e corrigidos: erro "Erro inesperado." após salvar a primeira peça (a peça era salva, mas a tela tentava voltar sem histórico); dica de senha cortada; filtros ocupando 3 linhas; rótulo da aba quebrando; texto "pouco usadas" incorreto para peças muito usadas mas paradas.
@@ -40,7 +41,6 @@ Capturas: `docs/screenshots/`.
 
 ## Não testado / limitações
 
-- Clima real (rede bloqueada) — apenas com respostas simuladas fiéis ao formato oficial.
 - VPS real do Qwen (endpoint não fornecido).
 - Builds Android/iOS em dispositivo; câmera real; leitores de tela nativos (TalkBack/VoiceOver).
 - Carga e concorrência da API; testes de penetração.

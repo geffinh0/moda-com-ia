@@ -29,8 +29,8 @@ Visão por modelos externos implicaria custo e transferência internacional de f
 ## ADR-009 Recorte de fundo opcional e com controle de licença [aceita]
 `rembg` (MIT) com `birefnet-general-lite` (MIT); modelos `bria-*` (não comerciais) bloqueados no código. Desligado por padrão (CPU/memória).
 
-## ADR-010 Clima: MET Norway por padrão [proposta — requer liberar rede]
-Open-Meteo é gratuito só para uso não comercial. MET Norway é gratuito para uso comercial com atribuição, User-Agent e cache. Coordenadas arredondadas a 0,1° (~11 km); cidade por lista local de capitais. Implementado e testado com respostas simuladas; chamada real bloqueada pela rede deste ambiente.
+## ADR-010 Clima: MET Norway por padrão [aceita]
+Open-Meteo é gratuito só para uso não comercial. MET Norway é gratuito para uso comercial com atribuição, User-Agent e cache. Coordenadas arredondadas a 0,1° (~11 km); cidade por lista local de capitais. Implementado; testado com respostas simuladas e verificado com dados reais em 2026-12-21.
 
 ## ADR-011 Tamanho só com tabela real com proveniência [aceita]
 Normas ABNT são voluntárias e pagas; plus-size não tem padrão. Nunca inventar tabela. Importação exige fonte, data e nota de permissão. Tabela fictícia apenas em `DEMO_MODE`.
