@@ -141,7 +141,7 @@ class _StylistScreenState extends ConsumerState<StylistScreen> {
                         Text(
                           'Eu monto looks só com peças que você cadastrou, considerando ocasião, clima e seu estilo. '
                           'Não invento peças e não recomendo compras pagas.',
-                          style: t.bodyMedium?.copyWith(color: AppColors.muted),
+                          style: t.bodyMedium?.copyWith(color: AppColors.inkMuted),
                         ),
                         const SizedBox(height: Space.xl),
                         for (final s in _starters)
@@ -153,7 +153,7 @@ class _StylistScreenState extends ConsumerState<StylistScreen> {
                               child: Row(
                                 children: [
                                   Expanded(child: Text(s, style: t.bodyLarge)),
-                                  const Icon(LucideIcons.arrowUpRight, size: 18, color: AppColors.muted),
+                                  const Icon(LucideIcons.arrowUpRight, size: 18, color: AppColors.inkMuted),
                                 ],
                               ),
                             ),
@@ -229,8 +229,8 @@ class _Bubble extends StatelessWidget {
       constraints: const BoxConstraints(maxWidth: 560),
       padding: const EdgeInsets.symmetric(horizontal: Space.lg, vertical: Space.md),
       decoration: BoxDecoration(
-        color: mine ? AppColors.forest : (m.failed ? AppColors.errorTint : AppColors.paper),
-        border: mine ? null : Border.all(color: AppColors.border),
+        color: mine ? AppColors.raised : (m.failed ? AppColors.errorTint : AppColors.surface),
+        border: mine ? null : Border.all(color: AppColors.line),
         borderRadius: BorderRadius.only(
           topLeft: Radii.md,
           topRight: Radii.md,
@@ -238,7 +238,7 @@ class _Bubble extends StatelessWidget {
           bottomRight: mine ? Radius.zero : Radii.md,
         ),
       ),
-      child: SelectableText(m.content, style: t.bodyLarge?.copyWith(color: mine ? AppColors.paper : AppColors.charcoal)),
+      child: SelectableText(m.content, style: t.bodyLarge?.copyWith(color: AppColors.ink)),
     );
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: Space.sm),

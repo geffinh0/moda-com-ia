@@ -32,7 +32,7 @@ class PrivacyScreen extends ConsumerWidget {
               const SizedBox(height: Space.sm),
               Text(
                 'Cada permissão tem uma finalidade só. Revogar não apaga o que você já cadastrou, mas impede novos usos daquele tipo.',
-                style: t.bodyMedium?.copyWith(color: AppColors.muted),
+                style: t.bodyMedium?.copyWith(color: AppColors.inkMuted),
               ),
               const SizedBox(height: Space.xl),
               AsyncView<Json>(
@@ -74,7 +74,7 @@ class PrivacyScreen extends ConsumerWidget {
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 minTileHeight: 56,
-                leading: const Icon(LucideIcons.download, color: AppColors.forest),
+                leading: const Icon(LucideIcons.download, color: AppColors.accent),
                 title: const Text('Exportar meus dados'),
                 subtitle: const Text('Arquivo JSON com perfil, peças, looks e conversas. Links das fotos valem 1 hora.'),
                 onTap: () => _export(context, ref),

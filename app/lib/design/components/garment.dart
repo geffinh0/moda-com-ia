@@ -24,9 +24,9 @@ class GarmentThumb extends StatelessWidget {
   Widget build(BuildContext context) {
     final hex = item.colorHex.isNotEmpty ? item.colorHex.first : null;
     final fallback = Container(
-      color: hex != null ? hexColor(hex).withValues(alpha: 0.18) : AppColors.sageTint,
+      color: hex != null ? hexColor(hex).withValues(alpha: 0.18) : AppColors.raised,
       alignment: Alignment.center,
-      child: Icon(categoryIcon(item.category), color: hex != null ? hexColor(hex) : AppColors.deepForest, size: (size ?? 120) * 0.32),
+      child: Icon(categoryIcon(item.category), color: hex != null ? hexColor(hex) : AppColors.inkStrong, size: (size ?? 120) * 0.32),
     );
     return Semantics(
       image: true,
@@ -81,10 +81,10 @@ class GarmentCard extends StatelessWidget {
               item.name,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: ui(14, weight: FontWeight.w600, color: AppColors.charcoal, height: 1.25),
+              style: ui(14, weight: FontWeight.w600, color: AppColors.ink, height: 1.25),
             ),
             const SizedBox(height: 2),
-            Text(item.wearCount == 0 ? 'Ainda não usada' : 'Usada ${item.wearCount}×', style: ui(12, color: AppColors.muted)),
+            Text(item.wearCount == 0 ? 'Ainda não usada' : 'Usada ${item.wearCount}×', style: ui(12, color: AppColors.inkMuted)),
           ],
         ),
       ),
@@ -98,8 +98,8 @@ class _Pin extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(6),
-    decoration: const BoxDecoration(color: AppColors.paper, shape: BoxShape.circle),
-    child: Icon(icon, size: 14, color: AppColors.clayDeep),
+    decoration: const BoxDecoration(color: AppColors.surface, shape: BoxShape.circle),
+    child: Icon(icon, size: 14, color: AppColors.terraText),
   );
 }
 
@@ -110,7 +110,7 @@ class _Tag extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-    decoration: const BoxDecoration(color: AppColors.paper, borderRadius: BorderRadius.all(Radii.pill)),
+    decoration: const BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.all(Radii.pill)),
     child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -118,7 +118,7 @@ class _Tag extends StatelessWidget {
         const SizedBox(width: 4),
         Text(
           text,
-          style: ui(11, weight: FontWeight.w700, color: AppColors.charcoal),
+          style: ui(11, weight: FontWeight.w700, color: AppColors.ink),
         ),
       ],
     ),

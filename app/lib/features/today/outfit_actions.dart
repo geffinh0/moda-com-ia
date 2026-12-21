@@ -177,11 +177,12 @@ class OutfitOps {
 
 /// A full interactive outfit card that manages its own copy of the outfit.
 class LiveOutfitCard extends ConsumerStatefulWidget {
-  const LiveOutfitCard({super.key, required this.outfit, this.onRegenerate, this.compact = false, this.onPieceTap});
+  const LiveOutfitCard({super.key, required this.outfit, this.onRegenerate, this.compact = false, this.onPieceTap, this.overlay});
   final Outfit outfit;
   final VoidCallback? onRegenerate;
   final bool compact;
   final void Function(OutfitPiece)? onPieceTap;
+  final Widget? overlay;
   @override
   ConsumerState<LiveOutfitCard> createState() => _LiveOutfitCardState();
 }
@@ -208,6 +209,7 @@ class _LiveOutfitCardState extends ConsumerState<LiveOutfitCard> {
     outfit: o,
     busy: busy,
     compact: widget.compact,
+    overlay: widget.overlay,
     onPieceTap: widget.onPieceTap,
     onSave: () => _do((x) => x.toggleSave(o)),
     onWear: () => _do((x) => x.wear(o)),
@@ -226,6 +228,7 @@ class _OutfitCardHost extends StatelessWidget {
     required this.outfit,
     required this.busy,
     required this.compact,
+    this.overlay,
     this.onPieceTap,
     this.onSave,
     this.onWear,
@@ -236,6 +239,7 @@ class _OutfitCardHost extends StatelessWidget {
   });
   final Outfit outfit;
   final bool busy, compact;
+  final Widget? overlay;
   final void Function(OutfitPiece)? onPieceTap;
   final VoidCallback? onSave, onWear, onSwap, onFeedback, onExplainAI, onRegenerate;
   @override
@@ -244,6 +248,7 @@ class _OutfitCardHost extends StatelessWidget {
       OutfitCard(
         outfit,
         compact: compact,
+        overlay: overlay,
         onPieceTap: onPieceTap,
         actions: OutfitActions(
           onSave: onSave,

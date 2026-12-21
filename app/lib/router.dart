@@ -4,6 +4,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'core/providers.dart';
+import 'design/tokens.dart';
 import 'features/auth/auth_screens.dart';
 import 'features/discover/color_screen.dart';
 import 'features/discover/discover_screen.dart';
@@ -95,19 +96,92 @@ final routerProvider = Provider<GoRouter>((ref) {
 class _Shell extends StatelessWidget {
   const _Shell({required this.shell});
   final StatefulNavigationShell shell;
+  static const _items = [
+    (LucideIcons.sun, 'Hoje'),
+    (LucideIcons.shirt, 'Guarda-roupa'),
+    (LucideIcons.messageCircle, 'Stylist'),
+    (LucideIcons.compass, 'Descobrir'),
+    (LucideIcons.user, 'Perfil'),
+  ];
   @override
   Widget build(BuildContext context) => Scaffold(
     body: shell,
-    bottomNavigationBar: NavigationBar(
-      selectedIndex: shell.currentIndex,
-      onDestinationSelected: (i) => shell.goBranch(i, initialLocation: i == shell.currentIndex),
-      destinations: const [
-        NavigationDestination(icon: Icon(LucideIcons.sun), label: 'Hoje'),
-        NavigationDestination(icon: Icon(LucideIcons.shirt), label: 'Guarda-roupa'),
-        NavigationDestination(icon: Icon(LucideIcons.messageCircle), label: 'Stylist'),
-        NavigationDestination(icon: Icon(LucideIcons.compass), label: 'Descobrir'),
-        NavigationDestination(icon: Icon(LucideIcons.user), label: 'Perfil'),
-      ],
+    bottomNavigationBar: DecoratedBox(
+      decoration: const BoxDecoration(
+        color: AppColors.ground,
+        border: Border(top: BorderSide(color: AppColors.line)),
+      ),
+      child: SafeArea(
+        top: false,
+        child: SizedBox(
+          height: 64,
+          child: Row(
+            children: [
+              for (var i = 0; i < _items.length; i++)
+                Expanded(
+                  child: _NavItem(
+                    icon: _items[i].$1,
+                    label: _items[i].$2,
+                    selected: i == shell.currentIndex,
+                    onTap: () => shell.goBranch(i, initialLocation: i == shell.currentIndex),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
     ),
   );
+}
+
+/// Bottom navigation without the Material pill: the current section is marked
+/// by a brass seam at the top edge, like a tab sewn on a garment.
+class _NavItem extends StatelessWidget {
+  const _NavItem({required this.icon, required this.label, required this.selected, required this.onTap});
+  final IconData icon;
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) {
+    final color = selected ? AppColors.ink : AppColors.inkMuted;
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: label,
+      excludeSemantics: true,
+      child: InkWell(
+        onTap: onTap,
+        child: Stack(
+          children: [
+            Align(
+              alignment: Alignment.topCenter,
+              child: AnimatedContainer(
+                duration: Motion.of(context, Motion.fast),
+                height: 2,
+                width: selected ? 28 : 0,
+                color: Couture.brass,
+              ),
+            ),
+            Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(icon, size: 21, color: selected ? AppColors.accent : AppColors.inkMuted),
+                  const SizedBox(height: 4),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 2),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(label, maxLines: 1, style: ui(11.5, weight: selected ? FontWeight.w700 : FontWeight.w500, color: color)),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
 }

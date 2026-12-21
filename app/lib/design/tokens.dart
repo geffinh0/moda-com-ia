@@ -1,28 +1,42 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Design tokens — see docs/DESIGN_SYSTEM.md for contrast results.
-/// Text colors were adjusted from the brief after WCAG checks:
-///   muted #777B72 on ivory = 3.87:1 (fails) -> #646960 = 5.04:1
-///   clay  #B9795B on ivory = 3.16:1 (fails as text) -> clayDeep #9A5A3E = 4.81:1 (clay stays decorative)
+/// Digital Couture palette (raw values). Screens use the semantic [AppColors]
+/// below; reach for [Couture] only for materials and composition (the cutting
+/// table, the rail, brass marks). Contrast results: docs/design/DESIGN_SYSTEM.md.
+abstract final class Couture {
+  static const obsidian = Color(0xFF171916);
+  static const deepForest = Color(0xFF183B30);
+  static const green = Color(0xFF285644);
+  static const bone = Color(0xFFF1EBDD);
+  static const chalk = Color(0xFFFBF9F4);
+  static const stone = Color(0xFFD8D1C4);
+  static const taupe = Color(0xFF8B8175); // decorative only
+  static const brass = Color(0xFFA88758); // marks, lines; text only on obsidian (5.28:1)
+  static const terracotta = Color(0xFFA65F48); // decorative
+  static const darkSurface = Color(0xFF20231F);
+  static const walnut = Color(0xFF3A2A1E); // cutting table base under the wood texture
+}
+
+/// Semantic colours for a dark app. Every text pair is ≥ 4.5:1, every
+/// control border ≥ 3:1 (measured; see DESIGN_SYSTEM.md).
 abstract final class AppColors {
-  static const forest = Color(0xFF244B3B); // primary actions — 8.76:1 on ivory
-  static const deepForest = Color(0xFF18372C);
-  static const sage = Color(0xFFA8B7A0); // decorative surfaces only
-  static const sageTint = Color(0xFFE3EADF);
-  static const ivory = Color(0xFFF6F2E9); // app background
-  static const paper = Color(0xFFFFFEFA); // content surfaces
-  static const charcoal = Color(0xFF252923); // body text — 13.2:1 on ivory
-  static const muted = Color(0xFF646960); // secondary text — 5.04:1 on ivory
-  static const clay = Color(0xFFB9795B); // decorative accent
-  static const clayDeep = Color(0xFF9A5A3E); // accent text — 4.81:1 on ivory
-  static const clayTint = Color(0xFFF3E4DA);
-  static const border = Color(0xFFE5E0D6); // dividers (decorative)
-  static const outline = Color(0xFF8A8F84); // input/control borders — 3.28:1 (non-text ≥ 3:1)
-  static const success = Color(0xFF1E6B47); // 6.40:1 on paper
-  static const warning = Color(0xFF8A5A00); // 5.87:1
-  static const warningTint = Color(0xFFFBF0D9);
-  static const error = Color(0xFFB3261E); // 6.48:1
-  static const errorTint = Color(0xFFF9E3E1);
+  static const ground = Couture.obsidian; // app background
+  static const surface = Couture.darkSurface; // panels, sheets, inputs
+  static const raised = Couture.deepForest; // selected / emphasised surface
+  static const ink = Couture.bone; // body text: 13.4:1 on surface
+  static const inkStrong = Couture.chalk; // display figures
+  static const inkMuted = Color(0xFFB0A89B); // secondary text: 6.75:1 on surface, 5.23:1 on raised
+  static const accent = Color(0xFFBFA06F); // brass for text/icons: 6.41:1 on surface, 4.96:1 on raised
+  static const onAccent = Couture.obsidian; // on accent/ink fills: 7.14:1 / 14.9:1
+  static const terraText = Color(0xFFD08E72); // accent text: 5.90:1 on surface
+  static const terraTint = Color(0xFF2E2420);
+  static const line = Color(0xFF34372F); // dividers (decorative)
+  static const outline = Color(0xFF857E72); // control borders: 3.95:1 on surface
+  static const success = Color(0xFF8FC4A3);
+  static const warning = Color(0xFFD9B26A);
+  static const warningTint = Color(0xFF332B1C);
+  static const error = Color(0xFFE59484);
+  static const errorTint = Color(0xFF3A2320);
 }
 
 abstract final class Space {
@@ -31,43 +45,55 @@ abstract final class Space {
 }
 
 abstract final class Radii {
-  static const sm = Radius.circular(6); // garment images: editorial, nearly square
-  static const md = Radius.circular(12); // buttons, inputs, sheets
-  static const lg = Radius.circular(20); // hero surfaces
+  static const sm = Radius.circular(2); // tailoring: near-square
+  static const md = Radius.circular(4);
+  static const lg = Radius.circular(10);
   static const pill = Radius.circular(999); // chips only
 }
 
+/// quick = feedback, settle = a piece moving into place, stage = one
+/// orchestrated moment per screen. All collapse with "reduce motion".
 abstract final class Motion {
-  static const fast = Duration(milliseconds: 150);
+  static const fast = Duration(milliseconds: 160);
   static const base = Duration(milliseconds: 220);
+  static const settle = Duration(milliseconds: 320);
+  static const stage = Duration(milliseconds: 560);
   static Duration of(BuildContext c, Duration d) => MediaQuery.of(c).disableAnimations ? Duration.zero : d;
+  static bool reduced(BuildContext c) => MediaQuery.of(c).disableAnimations;
 }
 
 const minTouch = 48.0; // Android 48 dp ≥ iOS 44 pt ≥ WCAG 2.5.8 (24 px)
 
 abstract final class Fonts {
-  static const display = 'InstrumentSerif';
-  static const ui = 'DMSans';
+  static const display = 'BodoniModa';
+  static const ui = 'Manrope';
 }
 
-/// DM Sans ships as a variable font: set both fontWeight and the wght axis.
-TextStyle ui(double size, {FontWeight weight = FontWeight.w400, Color? color, double? height, double? letter}) => TextStyle(
-  fontFamily: Fonts.ui,
-  fontSize: size,
-  fontWeight: weight,
-  fontVariations: [FontVariation('wght', weight.value.toDouble())],
-  color: color,
-  height: height,
-  letterSpacing: letter,
-);
+/// UI text. Manrope is variable: set both fontWeight and the wght axis.
+TextStyle ui(double size, {FontWeight weight = FontWeight.w400, Color? color, double? height, double? letter, bool tabular = false}) =>
+    TextStyle(
+      fontFamily: Fonts.ui,
+      fontSize: size,
+      fontWeight: weight,
+      fontVariations: [FontVariation('wght', weight.value.toDouble())],
+      color: color,
+      height: height,
+      letterSpacing: letter,
+      fontFeatures: tabular ? const [FontFeature.tabularFigures()] : null,
+    );
 
-TextStyle display(double size, {Color? color, bool italic = false, double height = 1.05}) => TextStyle(
-  fontFamily: Fonts.display,
-  fontSize: size,
-  fontStyle: italic ? FontStyle.italic : FontStyle.normal,
-  color: color ?? AppColors.charcoal,
-  height: height,
-  letterSpacing: -0.3,
-);
+/// Display text only (look names, the date, one headline per screen). Bodoni
+/// Moda has an optical-size axis: large sizes get the high-contrast cut.
+TextStyle display(double size, {Color? color, bool italic = false, double height = 1.05, FontWeight weight = FontWeight.w400}) =>
+    TextStyle(
+      fontFamily: Fonts.display,
+      fontSize: size,
+      fontStyle: italic ? FontStyle.italic : FontStyle.normal,
+      fontWeight: weight,
+      fontVariations: [FontVariation('wght', weight.value.toDouble()), FontVariation('opsz', size.clamp(6, 96).toDouble())],
+      color: color ?? AppColors.ink,
+      height: height,
+      letterSpacing: size > 40 ? -size * 0.02 : 0,
+    );
 
 Color hexColor(String hex) => Color(int.parse('FF${hex.replaceAll('#', '')}', radix: 16));

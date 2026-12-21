@@ -14,7 +14,7 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await initializeDateFormatting('pt_BR');
   LicenseRegistry.addLicense(() async* {
-    for (final f in ['DMSans', 'InstrumentSerif']) {
+    for (final f in ['BodoniModa', 'Manrope']) {
       yield LicenseEntryWithLineBreaks([f], await rootBundle.loadString('assets/fonts/OFL-$f.txt'));
     }
   });

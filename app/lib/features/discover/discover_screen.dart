@@ -70,7 +70,7 @@ class DiscoverScreen extends ConsumerWidget {
                       padding: const EdgeInsets.all(Space.md),
                       child: Row(
                         children: [
-                          const Icon(LucideIcons.bookmarkCheck, color: AppColors.forest),
+                          const Icon(LucideIcons.bookmarkCheck, color: AppColors.accent),
                           const SizedBox(width: Space.md),
                           Expanded(
                             child: Column(
@@ -102,13 +102,13 @@ class _Tool extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Surface(
     onTap: onTap,
-    color: AppColors.sageTint,
+    color: AppColors.raised,
     child: SizedBox(
       height: 112,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, color: AppColors.deepForest),
+          Icon(icon, color: AppColors.inkStrong),
           const Spacer(),
           Text(title, style: Theme.of(context).textTheme.titleMedium),
           Text(subtitle, style: Theme.of(context).textTheme.bodySmall, maxLines: 2, overflow: TextOverflow.ellipsis),
@@ -152,7 +152,7 @@ class _Insights extends StatelessWidget {
             ListTile(
               contentPadding: EdgeInsets.zero,
               minTileHeight: 52,
-              leading: const Icon(LucideIcons.hourglass, size: 20, color: AppColors.clayDeep),
+              leading: const Icon(LucideIcons.hourglass, size: 20, color: AppColors.terraText),
               title: Text(u['name']),
               subtitle: Text(
                 u['wear_count'] == 0
@@ -174,7 +174,7 @@ class _Insights extends StatelessWidget {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Icon(LucideIcons.plus, size: 20, color: AppColors.forest),
+                    const Icon(LucideIcons.plus, size: 20, color: AppColors.accent),
                     const SizedBox(width: Space.md),
                     Expanded(
                       child: Column(
@@ -205,7 +205,7 @@ class _Stat extends StatelessWidget {
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(value, style: display(40, color: AppColors.deepForest)),
+        Text(value, style: display(40, color: AppColors.inkStrong)),
         Text(label, style: Theme.of(context).textTheme.bodySmall),
       ],
     ),

@@ -63,6 +63,8 @@ class WardrobeItem {
   String? get lastWorn => raw['last_worn_at'];
   String? get thumbUrl => raw['images']?['thumb_url'];
   String? get imageUrl => raw['images']?['image_url'];
+  /// True when the background was removed: the image is a cutout with alpha.
+  bool get cutout => raw['images']?['processed'] == true;
   String? get brand => raw['brand'];
   String? get sizeLabel => raw['size_label'];
   String? get notes => raw['notes'];

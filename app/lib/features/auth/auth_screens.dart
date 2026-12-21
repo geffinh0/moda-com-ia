@@ -39,7 +39,7 @@ class WelcomeScreen extends StatelessWidget {
                               TextSpan(text: 'Vista-se melhor com o que você ', style: display(44)),
                               TextSpan(
                                 text: 'já tem',
-                                style: display(44, italic: true, color: AppColors.forest),
+                                style: display(44, italic: true, color: AppColors.accent),
                               ),
                               TextSpan(text: '.', style: display(44)),
                             ],
@@ -47,7 +47,7 @@ class WelcomeScreen extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(height: Space.lg),
-                      Text('E compre com mais segurança quando precisar.', style: t.bodyLarge?.copyWith(color: AppColors.muted)),
+                      Text('E compre com mais segurança quando precisar.', style: t.bodyLarge?.copyWith(color: AppColors.inkMuted)),
                       const SizedBox(height: Space.xxl),
                       const _Value(LucideIcons.sun, 'Um look por dia', 'Montado com as suas peças, a ocasião e o clima — e explicado.'),
                       const _Value(
@@ -101,8 +101,8 @@ class _Value extends StatelessWidget {
         Container(
           width: 40,
           height: 40,
-          decoration: const BoxDecoration(color: AppColors.sageTint, borderRadius: BorderRadius.all(Radii.md)),
-          child: Icon(icon, size: 20, color: AppColors.deepForest),
+          decoration: const BoxDecoration(color: AppColors.raised, borderRadius: BorderRadius.all(Radii.md)),
+          child: Icon(icon, size: 20, color: AppColors.inkStrong),
         ),
         const SizedBox(width: Space.md),
         Expanded(
@@ -178,7 +178,7 @@ class _AuthFormState extends ConsumerState<AuthFormScreen> {
                       reg
                           ? 'Só o e-mail e uma senha. O resto é opcional e você pode completar depois.'
                           : 'Entre para ver seu guarda-roupa e o look de hoje.',
-                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: AppColors.muted),
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: AppColors.inkMuted),
                     ),
                     const SizedBox(height: Space.xl),
                     if (reg) ...[
@@ -228,10 +228,10 @@ class _AuthFormState extends ConsumerState<AuthFormScreen> {
                         onChanged: (v) => setState(() => _accept = v ?? false),
                         controlAffinity: ListTileControlAffinity.leading,
                         contentPadding: EdgeInsets.zero,
-                        title: Text('Li e aceito os Termos de Uso e a Política de Privacidade.', style: ui(14, color: AppColors.charcoal)),
+                        title: Text('Li e aceito os Termos de Uso e a Política de Privacidade.', style: ui(14, color: AppColors.ink)),
                         subtitle: Text(
                           'Fotos, medidas e IA têm consentimentos separados, pedidos só quando você usar esses recursos.',
-                          style: ui(13, color: AppColors.muted),
+                          style: ui(13, color: AppColors.inkMuted),
                         ),
                       ),
                     ],
@@ -240,7 +240,7 @@ class _AuthFormState extends ConsumerState<AuthFormScreen> {
                     FilledButton(
                       onPressed: _busy ? null : _submit,
                       child: _busy
-                          ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.paper))
+                          ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: AppColors.onAccent))
                           : Text(reg ? 'Criar conta' : 'Entrar'),
                     ),
                     TextButton(

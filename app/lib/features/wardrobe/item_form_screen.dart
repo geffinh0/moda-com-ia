@@ -270,10 +270,10 @@ class _ItemFormState extends ConsumerState<ItemFormScreen> {
             message: 'Sugerido pela análise da foto. Confira e ajuste.',
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-              decoration: const BoxDecoration(color: AppColors.clayTint, borderRadius: BorderRadius.all(Radii.pill)),
+              decoration: const BoxDecoration(color: AppColors.terraTint, borderRadius: BorderRadius.all(Radii.pill)),
               child: Text(
                 'sugestão',
-                style: ui(12, weight: FontWeight.w600, color: AppColors.clayDeep),
+                style: ui(12, weight: FontWeight.w600, color: AppColors.terraText),
               ),
             ),
           ),
@@ -306,14 +306,14 @@ class _ItemFormState extends ConsumerState<ItemFormScreen> {
                   height: 110,
                   child: analyzing
                       ? const ColoredBox(
-                          color: AppColors.sageTint,
+                          color: AppColors.raised,
                           child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
                         )
                       : thumbUrl != null
                       ? Image.network(thumbUrl!, fit: BoxFit.cover, semanticLabel: 'Foto da peça')
                       : ColoredBox(
-                          color: AppColors.sageTint,
-                          child: Icon(category == null ? LucideIcons.shirt : categoryIcon(category!), color: AppColors.forest),
+                          color: AppColors.raised,
+                          child: Icon(category == null ? LucideIcons.shirt : categoryIcon(category!), color: AppColors.accent),
                         ),
                 ),
               ),

@@ -123,7 +123,7 @@ class _OnboardingState extends ConsumerState<OnboardingScreen> {
                               margin: const EdgeInsets.symmetric(horizontal: 2),
                               height: 4,
                               decoration: BoxDecoration(
-                                color: i <= _step ? AppColors.forest : AppColors.border,
+                                color: i <= _step ? AppColors.accent : AppColors.line,
                                 borderRadius: const BorderRadius.all(Radii.pill),
                               ),
                             ),
@@ -173,7 +173,7 @@ class _OnboardingState extends ConsumerState<OnboardingScreen> {
       const SizedBox(height: Space.sm),
       Semantics(header: true, child: Text(title, style: Theme.of(context).textTheme.displaySmall)),
       const SizedBox(height: Space.sm),
-      Text(sub, style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: AppColors.muted)),
+      Text(sub, style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: AppColors.inkMuted)),
       const SizedBox(height: Space.xl),
     ],
   );
@@ -273,7 +273,7 @@ class _OnboardingState extends ConsumerState<OnboardingScreen> {
             onTap: () => context.push('/medidas'),
             child: Row(
               children: [
-                const Icon(LucideIcons.ruler, color: AppColors.forest),
+                const Icon(LucideIcons.ruler, color: AppColors.accent),
                 const SizedBox(width: Space.md),
                 Expanded(
                   child: Column(
@@ -287,7 +287,7 @@ class _OnboardingState extends ConsumerState<OnboardingScreen> {
                     ],
                   ),
                 ),
-                const Icon(LucideIcons.chevronRight, color: AppColors.muted),
+                const Icon(LucideIcons.chevronRight, color: AppColors.inkMuted),
               ],
             ),
           ),
@@ -335,7 +335,7 @@ class _Done extends StatelessWidget {
           Text(
             'Com cerca de 5 peças — 2 partes de cima, 2 de baixo e 1 calçado — eu já consigo montar o primeiro look. '
             'Pode ser com foto ou só com nome e cor.',
-            style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: AppColors.muted),
+            style: Theme.of(context).textTheme.bodyLarge?.copyWith(color: AppColors.inkMuted),
           ),
           const SizedBox(height: Space.xxl),
           FilledButton.icon(onPressed: onAdd, icon: const Icon(LucideIcons.plus), label: const Text('Adicionar primeira peça')),

@@ -76,14 +76,14 @@ class _SizeState extends ConsumerState<SizeAssistantScreen> {
               Text(
                 'Comparo suas medidas com a tabela oficial da marca — só quando tenho uma tabela verificada, com fonte e data. '
                 'Sem tabela, eu não chuto.',
-                style: t.bodyMedium?.copyWith(color: AppColors.muted),
+                style: t.bodyMedium?.copyWith(color: AppColors.inkMuted),
               ),
               const SizedBox(height: Space.lg),
               Surface(
                 onTap: () => context.push('/medidas'),
                 child: Row(
                   children: [
-                    const Icon(LucideIcons.ruler, color: AppColors.forest),
+                    const Icon(LucideIcons.ruler, color: AppColors.accent),
                     const SizedBox(width: Space.md),
                     Expanded(
                       child: Text(
@@ -93,7 +93,7 @@ class _SizeState extends ConsumerState<SizeAssistantScreen> {
                         style: t.bodyMedium,
                       ),
                     ),
-                    const Icon(LucideIcons.chevronRight, color: AppColors.muted),
+                    const Icon(LucideIcons.chevronRight, color: AppColors.inkMuted),
                   ],
                 ),
               ),
@@ -210,7 +210,7 @@ class _SizeResult extends StatelessWidget {
             Row(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                Text(r['suggested_size'], style: display(56, color: AppColors.deepForest)),
+                Text(r['suggested_size'], style: display(56, color: AppColors.inkStrong)),
                 if (r['alternative_size'] != null) ...[
                   const SizedBox(width: Space.md),
                   Padding(

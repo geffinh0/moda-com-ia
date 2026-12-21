@@ -42,7 +42,7 @@ cd backend && DEMO_MODE=true ../.venv/bin/uvicorn app.main:app --port 8000
 cd app && flutter run -d chrome --dart-define=API_BASE_URL=http://localhost:8000
 ```
 
-Conta de demonstração criada pelo seed: `demo@exemplo.com` / `DemoStylist2026` (16 peças sintéticas e uma tabela de tamanhos **fictícia**, visível só com `DEMO_MODE=true`).
+Conta de demonstração criada pelo seed: `demo@exemplo.com` / `DemoStylist2026` (11 peças, 9 delas com fotos reais recortadas, créditos em `backend/demo_assets/CREDITS.md`, e uma tabela de tamanhos **fictícia**, visível só com `DEMO_MODE=true`).
 
 ### Modelo de linguagem (opcional)
 

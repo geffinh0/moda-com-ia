@@ -26,7 +26,7 @@ class ItemDetailScreen extends ConsumerWidget {
           if (item.value != null) ...[
             IconButton(
               tooltip: item.value!.favorite ? 'Remover dos favoritos' : 'Favoritar',
-              icon: Icon(LucideIcons.heart, color: item.value!.favorite ? AppColors.clayDeep : null),
+              icon: Icon(LucideIcons.heart, color: item.value!.favorite ? AppColors.terraText : null),
               onPressed: () => _patch(context, ref, {'is_favorite': !item.value!.favorite}),
             ),
             IconButton(tooltip: 'Editar', icon: const Icon(LucideIcons.pencil), onPressed: () => context.push('/peca/$id/editar')),

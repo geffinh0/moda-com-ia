@@ -1,16 +1,20 @@
-"""Create a DEMO account with a synthetic wardrobe (flat silhouettes drawn here — no third-party
-photos), a style profile, measurements and a fictitious size chart (status=demo).
+"""Create a DEMO account with a small wardrobe, a style profile, measurements and a fictitious
+size chart (status=demo). Garments with a file in demo_assets/ use that photo (Unsplash License,
+background already removed; credits in demo_assets/CREDITS.md); the rest get a flat silhouette.
 
     python -m scripts.seed_demo            # demo@exemplo.com / DemoStylist2026
+    python -m scripts.seed_demo --reset    # delete the demo account (and its files) first
 Never run against production data; refuses when ENVIRONMENT=production.
 """
 
 from __future__ import annotations
 
 import io
+import sys
 import uuid
 from datetime import UTC, date, datetime, timedelta
 from decimal import Decimal
+from pathlib import Path
 
 from PIL import Image, ImageDraw
 from sqlalchemy import select
@@ -20,7 +24,8 @@ from app.db import session_factory, set_session_user
 from app.domain import COLORS
 from app.models import BodyMeasurement, MediaObject, SizeChart, StyleProfile, User, WardrobeItem
 from app.providers.storage import build_storage
-from app.services import auth, consent
+from app.providers.registry import build_providers
+from app.services import auth, consent, privacy
 
 EMAIL, PASSWORD = "demo@exemplo.com", "DemoStylist2026"
 
@@ -33,24 +38,21 @@ SHAPES = {
     "bag": [(50, 100), (206, 100), (220, 230), (36, 230)],
 }
 
+# (name, category, subcategory, colour, formality, warmth, fit, style tags, times worn, photo in demo_assets/)
 WARDROBE = [
-    ("Camiseta branca de algodão", "top", "camiseta", "branco", 1, 1, "regular", ["minimalista", "despojado"], 14),
-    ("Camisa de linho azul-clara", "top", "camisa", "azul_claro", 3, 1, "solto", ["clássico"], 3),
-    ("Blusa de seda vinho", "top", "blusa", "vinho", 4, 2, "regular", ["elegante"], 1),
-    ("Tricô off-white", "top", "tricô", "off_white", 3, 4, "solto", ["minimalista"], 0),
-    ("Regata preta canelada", "top", "regata", "preto", 1, 1, "ajustado", ["urbano"], 9),
-    ("Calça de alfaiataria preta", "bottom", "calça", "preto", 4, 3, "regular", ["alfaiataria", "clássico"], 8),
-    ("Jeans reto escuro", "bottom", "jeans", "jeans", 2, 3, "regular", ["despojado"], 20),
-    ("Pantalona terracota", "bottom", "pantalona", "terracota", 3, 2, "solto", ["criativo", "boho"], 0),
-    ("Saia midi caramelo", "bottom", "saia", "caramelo", 3, 2, "regular", ["romântico"], 2),
-    ("Vestido midi verde-oliva", "one_piece", "vestido", "verde_oliva", 3, 2, "solto", ["boho"], 1),
-    ("Blazer bege", "outerwear", "blazer", "bege", 4, 3, "regular", ["alfaiataria"], 4),
-    ("Jaqueta jeans", "outerwear", "jaqueta", "jeans", 2, 3, "regular", ["despojado"], 3),
-    ("Tênis branco de couro", "shoes", "tênis", "branco", 1, 2, None, ["urbano"], 25),
-    ("Mocassim caramelo", "shoes", "mocassim", "caramelo", 4, 2, None, ["clássico"], 5),
-    ("Sandália de tiras marrom", "shoes", "sandália", "marrom", 2, 1, None, ["boho"], 2),
-    ("Bolsa tote preta", "bag", "tote", "preto", 3, 2, None, ["minimalista"], 10),
+    ("Camisa branca", "top", "camisa", "branco", 3, 1, "regular", ["clássico", "minimalista"], 14, "camisa.webp"),
+    ("Tricô ferrugem", "top", "tricô", "terracota", 2, 4, "solto", ["boho", "despojado"], 9, "trico.webp"),
+    ("Calça de alfaiataria bege", "bottom", "calça", "bege", 4, 2, "regular", ["alfaiataria", "clássico"], 11, "alfaiataria.webp"),
+    ("Jeans azul", "bottom", "jeans", "jeans", 2, 3, "regular", ["despojado"], 22, "jeans.webp"),
+    ("Vestido de linho branco", "one_piece", "vestido", "off_white", 3, 1, "solto", ["minimalista", "romântico"], 2, "vestido.webp"),
+    ("Blazer preto", "outerwear", "blazer", "preto", 4, 3, "regular", ["alfaiataria", "clássico"], 7, "blazer.webp"),
+    ("Mocassim de camurça", "shoes", "mocassim", "caramelo", 4, 2, None, ["clássico"], 18, "mocassim.webp"),
+    ("Tênis branco", "shoes", "tênis", "branco", 1, 2, None, ["urbano", "minimalista"], 25, "tenis.webp"),
+    ("Bolsa de couro caramelo", "bag", "bolsa", "caramelo", 3, 2, None, ["clássico"], 12, "bolsa.webp"),
+    ("Regata preta canelada", "top", "regata", "preto", 1, 1, "ajustado", ["urbano"], 9, None),
+    ("Saia midi caramelo", "bottom", "saia", "caramelo", 3, 2, "regular", ["romântico"], 2, None),
 ]
+DEMO_ASSETS = Path(__file__).resolve().parent.parent / "demo_assets"
 
 DEMO_CHART = {
     "key_measurements": ["busto", "cintura", "quadril"],
@@ -84,8 +86,14 @@ def main() -> None:
     storage = build_storage(s)
     db = session_factory()()
     existing = db.scalar(select(User).where(User.email == EMAIL))
+    if existing and "--reset" in sys.argv:
+        set_session_user(db, existing.id)
+        privacy.delete_account(db, build_providers(s), existing)
+        set_session_user(db, None)
+        existing = None
+        print("Conta demo anterior apagada.")
     if existing:
-        print("Conta demo já existe.")
+        print("Conta demo já existe (use --reset para recriar).")
         return
     auth.register(db, EMAIL, PASSWORD, "Demo")
     user = db.scalar(select(User).where(User.email == EMAIL))
@@ -105,19 +113,25 @@ def main() -> None:
     for key, value in {"altura": 168, "busto": 112, "cintura": 96, "quadril": 124}.items():
         db.add(BodyMeasurement(user_id=user.id, measurement_key=key, value=Decimal(value), unit="cm"))
     today = date.today()
-    for idx, (name, cat, sub, color, formality, warmth, fit, tags, wears) in enumerate(WARDROBE):
-        data = silhouette(cat, COLORS[color][1])
-        key = f"u/{user.id}/{uuid.uuid4().hex}.jpg"
-        storage.put(key, data, "image/jpeg")
-        m = MediaObject(user_id=user.id, kind="garment_thumb", storage_key=key, content_type="image/jpeg", size_bytes=len(data),
-                        width=256, height=256, provenance={"source": "demo_synthetic_silhouette"})
+    for idx, (name, cat, sub, color, formality, warmth, fit, tags, wears, photo) in enumerate(WARDROBE):
+        if photo:
+            data = (DEMO_ASSETS / photo).read_bytes()
+            w, h = Image.open(io.BytesIO(data)).size
+            ext, ctype, prov = "webp", "image/webp", {"source": "demo_unsplash_cutout", "file": photo, "background_removed": True}
+        else:
+            data, (w, h) = silhouette(cat, COLORS[color][1]), (256, 256)
+            ext, ctype, prov = "jpg", "image/jpeg", {"source": "demo_synthetic_silhouette"}
+        key = f"u/{user.id}/{uuid.uuid4().hex}.{ext}"
+        storage.put(key, data, ctype)
+        m = MediaObject(user_id=user.id, kind="garment_thumb", storage_key=key, content_type=ctype, size_bytes=len(data),
+                        width=w, height=h, provenance=prov)
         db.add(m)
         db.flush()
         db.add(WardrobeItem(
             user_id=user.id, name=name, category=cat, subcategory=sub, dominant_colors=[color], color_hex=[COLORS[color][1]],
             pattern="liso", formality=formality, warmth=warmth, fit=fit, style_tags=tags, wear_count=wears,
             last_worn_at=(today - timedelta(days=(idx * 5) % 70 + 1)) if wears else None, image_thumb_id=m.id,
-            image_original_id=m.id, image_processing_status="demo", ai_metadata={"demo": True},
+            image_original_id=m.id, image_processed_id=m.id if photo else None, image_processing_status="demo", ai_metadata={"demo": True},
             created_at=datetime.now(UTC) - timedelta(days=90 - idx)))
     db.commit()
     set_session_user(db, None)
@@ -127,7 +141,7 @@ def main() -> None:
                          license_or_permission_note="Tabela fictícia criada para demonstração. Não é de nenhuma marca real.",
                          chart_data=DEMO_CHART, status="demo"))
         db.commit()
-    print(f"Conta demo criada: {EMAIL} / {PASSWORD} ({len(WARDROBE)} peças sintéticas). Use DEMO_MODE=true para ver a tabela fictícia.")
+    print(f"Conta demo criada: {EMAIL} / {PASSWORD} ({len(WARDROBE)} peças). Use DEMO_MODE=true para ver a tabela fictícia.")
 
 
 if __name__ == "__main__":

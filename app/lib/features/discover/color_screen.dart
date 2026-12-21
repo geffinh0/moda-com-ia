@@ -191,7 +191,7 @@ class _ColorState extends ConsumerState<ColorAnalysisScreen> {
         Text(
           'Uma estimativa de subtom (quente, frio ou neutro) e contraste a partir de amostras de cor — com o nível de confiança '
           'e as limitações sempre visíveis. Serve como ponto de partida, não como regra.',
-          style: t.bodyLarge?.copyWith(color: AppColors.muted),
+          style: t.bodyLarge?.copyWith(color: AppColors.inkMuted),
         ),
         const SizedBox(height: Space.xl),
         for (final (i, s) in const [
@@ -205,7 +205,7 @@ class _ColorState extends ConsumerState<ColorAnalysisScreen> {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Icon(i, color: AppColors.forest, size: 20),
+                Icon(i, color: AppColors.accent, size: 20),
                 const SizedBox(width: Space.md),
                 Expanded(child: Text(s, style: t.bodyMedium)),
               ],
@@ -226,7 +226,7 @@ class _ColorState extends ConsumerState<ColorAnalysisScreen> {
           const SizedBox(height: Space.lg),
           Text('Escolha uma selfie', style: display(30)),
           const SizedBox(height: Space.md),
-          Text('Ela não sai do seu aparelho.', style: t.bodyMedium?.copyWith(color: AppColors.muted)),
+          Text('Ela não sai do seu aparelho.', style: t.bodyMedium?.copyWith(color: AppColors.inkMuted)),
           const SizedBox(height: Space.xl),
           FilledButton.icon(
             onPressed: () => _pick(ImageSource.camera),
@@ -386,7 +386,7 @@ class _Result extends ConsumerWidget {
                         decoration: BoxDecoration(
                           color: hexColor(c['hex']),
                           borderRadius: const BorderRadius.all(Radii.sm),
-                          border: Border.all(color: AppColors.border),
+                          border: Border.all(color: AppColors.line),
                         ),
                       ),
                       const SizedBox(height: 4),
@@ -408,7 +408,7 @@ class _Result extends ConsumerWidget {
         Text(r['result_label'] ?? '', style: display(30)),
         if (palette['season_approx'] != null) ...[
           const SizedBox(height: Space.sm),
-          Text('Aproximação no sistema de estações: ${palette['season_approx']}', style: t.bodyMedium?.copyWith(color: AppColors.muted)),
+          Text('Aproximação no sistema de estações: ${palette['season_approx']}', style: t.bodyMedium?.copyWith(color: AppColors.inkMuted)),
         ],
         for (final w in warnings) ...[const SizedBox(height: Space.sm), Notice(w, kind: NoticeKind.warning)],
         group('neutros', 'Neutros para a base'),

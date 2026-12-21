@@ -12,9 +12,10 @@ class Eyebrow extends StatelessWidget {
   final String text;
   final Color? color;
   @override
+  // Digital Couture: an italic note in the display face, never caps-and-tracking.
   Widget build(BuildContext context) => Text(
-    text.toUpperCase(),
-    style: ui(12, weight: FontWeight.w700, color: color ?? AppColors.clayDeep, letter: 1.4),
+    text,
+    style: display(17, italic: true, color: color ?? AppColors.accent, height: 1.2),
   );
 }
 
@@ -54,10 +55,10 @@ class Surface extends StatelessWidget {
   final VoidCallback? onTap;
   @override
   Widget build(BuildContext context) => Material(
-    color: color ?? AppColors.paper,
+    color: color ?? AppColors.surface,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.all(Radii.md),
-      side: BorderSide(color: AppColors.border),
+      side: BorderSide(color: AppColors.line),
     ),
     clipBehavior: Clip.antiAlias,
     child: InkWell(
@@ -105,8 +106,8 @@ class EmptyState extends StatelessWidget {
         Container(
           width: 72,
           height: 72,
-          decoration: const BoxDecoration(color: AppColors.sageTint, shape: BoxShape.circle),
-          child: Icon(icon, color: AppColors.deepForest, size: 30),
+          decoration: const BoxDecoration(color: AppColors.raised, shape: BoxShape.circle),
+          child: Icon(icon, color: AppColors.inkStrong, size: 30),
         ),
         const SizedBox(height: Space.lg),
         Text(title, textAlign: TextAlign.center, style: Theme.of(context).textTheme.headlineSmall),
@@ -114,7 +115,7 @@ class EmptyState extends StatelessWidget {
         Text(
           message,
           textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: AppColors.muted),
+          style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: AppColors.inkMuted),
         ),
         if (action != null) ...[const SizedBox(height: Space.xl), FilledButton(onPressed: onAction, child: Text(action!))],
         if (secondary != null) ...[const SizedBox(height: Space.sm), secondary!],
@@ -165,10 +166,10 @@ class Notice extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (bg, fg, icon) = switch (kind) {
-      NoticeKind.info => (AppColors.sageTint, AppColors.deepForest, LucideIcons.info),
+      NoticeKind.info => (AppColors.raised, AppColors.inkStrong, LucideIcons.info),
       NoticeKind.warning => (AppColors.warningTint, AppColors.warning, LucideIcons.triangleAlert),
       NoticeKind.error => (AppColors.errorTint, AppColors.error, LucideIcons.circleAlert),
-      NoticeKind.success => (AppColors.sageTint, AppColors.success, LucideIcons.circleCheck),
+      NoticeKind.success => (AppColors.raised, AppColors.success, LucideIcons.circleCheck),
     };
     return Container(
       padding: const EdgeInsets.all(Space.md),
@@ -187,7 +188,7 @@ class Notice extends StatelessWidget {
                     title!,
                     style: ui(14, weight: FontWeight.w700, color: fg),
                   ),
-                Text(text, style: ui(14, color: AppColors.charcoal, height: 1.4)),
+                Text(text, style: ui(14, color: AppColors.ink, height: 1.4)),
               ],
             ),
           ),
@@ -234,14 +235,14 @@ class ConfidenceBadge extends StatelessWidget {
                 height: 7,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: i < n ? AppColors.forest : Colors.transparent,
-                  border: Border.all(color: AppColors.forest),
+                  color: i < n ? AppColors.accent : Colors.transparent,
+                  border: Border.all(color: AppColors.accent),
                 ),
               ),
             const SizedBox(width: 4),
             Text(
               'Confiança $label',
-              style: ui(12, weight: FontWeight.w600, color: AppColors.charcoal),
+              style: ui(12, weight: FontWeight.w600, color: AppColors.ink),
             ),
           ],
         ),

@@ -33,7 +33,7 @@ class ProfileScreen extends ConsumerWidget {
             Text([me?['email'], ?city].join(' · '), style: t.bodySmall),
             const SizedBox(height: Space.xl),
             Surface(
-              color: AppColors.sageTint,
+              color: AppColors.raised,
               onTap: () => context.push('/estilo'),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -42,7 +42,7 @@ class ProfileScreen extends ConsumerWidget {
                     children: [
                       Text('Seu estilo', style: t.titleMedium),
                       const Spacer(),
-                      const Icon(LucideIcons.pencil, size: 18, color: AppColors.deepForest),
+                      const Icon(LucideIcons.pencil, size: 18, color: AppColors.inkStrong),
                     ],
                   ),
                   const SizedBox(height: Space.sm),
@@ -160,10 +160,10 @@ class _Row extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ListTile(
     minTileHeight: 56,
-    leading: Icon(icon, color: AppColors.forest),
+    leading: Icon(icon, color: AppColors.accent),
     title: Text(title),
     subtitle: subtitle == null ? null : Text(subtitle!),
-    trailing: const Icon(LucideIcons.chevronRight, size: 18, color: AppColors.muted),
+    trailing: const Icon(LucideIcons.chevronRight, size: 18, color: AppColors.inkMuted),
     onTap: onTap,
   );
 }

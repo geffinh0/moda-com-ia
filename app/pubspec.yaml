@@ -29,14 +29,15 @@ flutter:
   uses-material-design: true
 
   fonts:
-    - family: InstrumentSerif
+    - family: BodoniModa
       fonts:
-        - asset: assets/fonts/InstrumentSerif-Regular.ttf
-        - asset: assets/fonts/InstrumentSerif-Italic.ttf
+        - asset: assets/fonts/BodoniModa-Variable.ttf
+        - asset: assets/fonts/BodoniModa-Italic-Variable.ttf
           style: italic
-    - family: DMSans
+    - family: Manrope
       fonts:
-        - asset: assets/fonts/DMSans-Variable.ttf
+        - asset: assets/fonts/Manrope-Variable.ttf
   assets:
-    - assets/fonts/OFL-DMSans.txt
-    - assets/fonts/OFL-InstrumentSerif.txt
+    - assets/textures/
+    - assets/fonts/OFL-BodoniModa.txt
+    - assets/fonts/OFL-Manrope.txt
