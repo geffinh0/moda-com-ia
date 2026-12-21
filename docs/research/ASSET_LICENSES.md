@@ -12,7 +12,7 @@ Verificado em 2026-12-21 a partir dos arquivos `LICENSE`/metadados dos pacotes i
 | Imagens das peças de demonstração | Geradas por `backend/scripts/seed_demo.py` (silhuetas sintéticas) | Próprias | Nenhuma. Não há fotos de pessoas nem imagens de terceiros. |
 | Tabela "Marca Demonstração" | Fictícia, criada no seed | Própria | Marcada `status=demo`; só aparece com `DEMO_MODE=true`. |
 
-Nenhuma imagem de banco de imagens (Unsplash/Pexels etc.) foi usada. Antes de usar, ver restrições registradas em `RESEARCH_REGISTER.md` (proibição de compilar coleções/treinar modelos em alguns termos).
+O app (`app/`) não usa imagens de banco de imagens. O protótipo `lab/couture_lab` usa fotos da API oficial do Unsplash (Unsplash License) e texturas CC0 do Poly Haven, com créditos por arquivo em `lab/couture_lab/assets/CREDITS.md`; o *Unsplash Lite Dataset* não foi usado porque seus termos proíbem publicar as imagens. Antes de usar, ver restrições registradas em `RESEARCH_REGISTER.md` (proibição de compilar coleções/treinar modelos em alguns termos).
 
 ## Backend (Python)
 
