@@ -44,4 +44,4 @@ Capturas: `docs/screenshots/`.
 - VPS real do Qwen (endpoint não fornecido).
 - Builds Android/iOS em dispositivo; câmera real; leitores de tela nativos (TalkBack/VoiceOver).
 - Carga e concorrência da API; testes de penetração.
-- CI (`.github/workflows/ci.yml`) foi escrito mas ainda não executado no GitHub.
+- CI (`.github/workflows/ci.yml`) executado no GitHub Actions em 2026-12-21: jobs `backend` e `app` com sucesso.

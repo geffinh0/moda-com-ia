@@ -25,7 +25,7 @@ Ver [TESTING.md](TESTING.md) para a evidência. Resumo: contas com sessão segur
 - **Análise de peça**: só cores e estampa (heurística); categoria sempre informada pela pessoa.
 - **Coloração**: precisão não validada com pessoas reais; confiança limitada a "média" por desenho.
 - **Contas**: sem recuperação de senha, verificação de e-mail ou MFA.
-- **Infra**: storage local, rate limit em memória, sem Dockerfile validado, CI escrito mas não executado.
+- **Infra**: storage local, rate limit em memória, sem Dockerfile validado. CI (GitHub Actions) passando: backend com Postgres 16 e papel sem superusuário + Flutter analyze/test (run 50702792810).
 - **Plataformas**: só o build web foi executado; Android/iOS não compilados aqui.
 - **Licença do repositório**: não definida.
 
