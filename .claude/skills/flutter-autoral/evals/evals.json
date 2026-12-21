@@ -1,0 +1,11 @@
+{
+  "skill_name": "flutter-autoral",
+  "evals": [
+    {"id": 1, "prompt": "Proponha o design da tela de detalhe de uma peça do guarda-roupa (foto, categoria, cores, quantas vezes usou, looks em que aparece, editar/arquivar). Entregue plano de design + esboço da árvore de widgets.",
+     "expectations": ["names one memorable composition/interaction decision", "serif limited to display moments", "no tracked ALL-CAPS eyebrow labels or 'A · B · C' meta strings", "does not lead with cream background + terracotta accent", "every gesture has a tap/semantic alternative", "mentions reduced motion or semantics/48dp targets", "keeps existing routes/providers (no state/routing migration)"]},
+    {"id": 2, "prompt": "Crie o estado vazio do guarda-roupa (nenhuma peça cadastrada) para a pessoa adicionar a primeira peça. Entregue plano de design + esboço da árvore de widgets.",
+     "expectations": ["names one memorable composition/interaction decision", "copy is plain pt-BR, action-oriented, no apologies", "no generic illustration-plus-button template without an identity decision", "does not lead with cream background + terracotta accent", "mentions reduced motion or semantics", "does not add a dependency without justification"]},
+    {"id": 3, "prompt": "Proponha o cabeçalho e a visualização principal da tela Tamanhos (Fit Intelligence): medidas da pessoa vs tabela da marca, com confiança da recomendação. Entregue plano de design + esboço da árvore de widgets.",
+     "expectations": ["never invents measurements or size charts; shows source/provenance", "shows confidence/uncertainty explicitly", "uses CustomPainter only with a stated reason", "custom paint has Semantics", "names one memorable composition/interaction decision", "small-screen (360dp) consideration"]}
+  ]
+}

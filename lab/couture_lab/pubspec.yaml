@@ -1,0 +1,49 @@
+name: couture_lab
+description: "COUTURE LAB — Flutter Creative Experiments for Personal Stylist AI. Independent prototype project; never imported by the app."
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.14.3
+
+# Deliberately dependency-free beyond the SDK: every experiment must prove
+# what Flutter itself can do before a package is considered.
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: ^1.1.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+
+  shaders:
+    - shaders/twill.frag
+    - shaders/cut_transition.frag
+    - shaders/silk_ripple.frag
+
+  fonts:
+    - family: BodoniModa
+      fonts:
+        - asset: assets/fonts/BodoniModa-Variable.ttf
+        - asset: assets/fonts/BodoniModa-Italic-Variable.ttf
+          style: italic
+    - family: Manrope
+      fonts:
+        - asset: assets/fonts/Manrope-Variable.ttf
+    - family: InstrumentSerif
+      fonts:
+        - asset: assets/fonts/InstrumentSerif-Regular.ttf
+    - family: CormorantGaramond
+      fonts:
+        - asset: assets/fonts/CormorantGaramond-Variable.ttf
+
+  assets:
+    - assets/fonts/OFL-BodoniModa.txt
+    - assets/fonts/OFL-Manrope.txt
+    - assets/fonts/OFL-InstrumentSerif.txt
+    - assets/fonts/OFL-CormorantGaramond.txt
