@@ -18,7 +18,7 @@ import time
 import uuid
 from datetime import UTC, date, datetime, timedelta
 
-from sqlalchemy import func, or_, select
+from sqlalchemy import any_, func, or_, select
 from sqlalchemy.orm import Session
 
 from app.config import get_settings
@@ -80,7 +80,7 @@ def list_items(db: Session, user_id: uuid.UUID, *, q: str | None, category: str 
     if category:
         base = base.where(WardrobeItem.category == category)
     if color:
-        base = base.where(WardrobeItem.dominant_colors.any(color))
+        base = base.where(color == any_(WardrobeItem.dominant_colors))
     if laundry:
         base = base.where(WardrobeItem.laundry_status == laundry)
     if favorite is not None:

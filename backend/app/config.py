@@ -13,7 +13,7 @@ from typing import Literal
 from pydantic import Field, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-_DEV_PLACEHOLDER = "dev-only-change-me"
+_DEV_PLACEHOLDER = "dev-only-change-me-never-use-in-production"
 
 
 class Settings(BaseSettings):
@@ -69,7 +69,7 @@ class Settings(BaseSettings):
     demo_mode: bool = False
 
     @model_validator(mode="after")
-    def _production_guards(self) -> "Settings":
+    def _production_guards(self) -> Settings:
         if self.environment == "production":
             if _DEV_PLACEHOLDER in (self.jwt_secret, self.storage_signing_secret):
                 raise ValueError("JWT_SECRET e STORAGE_SIGNING_SECRET precisam ser definidos em produção.")

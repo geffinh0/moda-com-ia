@@ -26,7 +26,7 @@ class Range(BaseModel):
     max: float = Field(gt=0, lt=400)
 
     @model_validator(mode="after")
-    def _order(self) -> "Range":
+    def _order(self) -> Range:
         if self.max < self.min:
             raise ValueError("max menor que min")
         return self
@@ -53,7 +53,7 @@ class ChartData(BaseModel):
     notes: str | None = None
 
     @model_validator(mode="after")
-    def _consistent(self) -> "ChartData":
+    def _consistent(self) -> ChartData:
         for s in self.sizes:
             missing = set(self.key_measurements) - set(s.measurements)
             if missing:

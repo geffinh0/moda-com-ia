@@ -13,11 +13,11 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.config import get_settings
+from app.db import set_session_user
 from app.errors import AppError
 from app.models import RefreshToken, StyleProfile, User
 from app.security import create_access_token, dummy_verify, hash_password, hash_token, new_refresh_token, verify_password
 from app.services import audit, consent
-from app.db import set_session_user
 
 
 def _issue(db: Session, user_id: uuid.UUID, family: uuid.UUID | None = None) -> dict:

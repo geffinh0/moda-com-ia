@@ -4,8 +4,8 @@ Revision ID: 0001
 Revises: 
 Create Date: 2026-12-20 21:53:38.629981
 """
-from alembic import op
 import sqlalchemy as sa
+from alembic import op
 from sqlalchemy.dialects import postgresql
 
 revision = '0001'

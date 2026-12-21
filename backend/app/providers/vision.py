@@ -118,7 +118,7 @@ class HeuristicGarmentVision:
         centers, counts = cm.kmeans(lab, 4)
         share = counts / counts.sum()
         colors: list[dict] = []
-        for c, s in zip(centers, share):
+        for c, s in zip(centers, share, strict=True):
             if s < 0.12:
                 continue
             rgb = cm.lab_to_srgb(c)

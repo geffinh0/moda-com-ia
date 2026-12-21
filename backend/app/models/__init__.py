@@ -242,7 +242,7 @@ class Outfit(Base):
     worn_on: Mapped[date | None] = mapped_column(Date)
     created_at: Mapped[datetime] = _now_col()
 
-    items: Mapped[list["OutfitItem"]] = relationship(
+    items: Mapped[list[OutfitItem]] = relationship(
         back_populates="outfit", cascade="all, delete-orphan", order_by="OutfitItem.sort_order"
     )
 
@@ -345,7 +345,7 @@ class StylistConversation(Base):
     title: Mapped[str | None] = mapped_column(String(120))
     created_at: Mapped[datetime] = _now_col()
     updated_at: Mapped[datetime] = mapped_column(TS, server_default=func.now(), onupdate=func.now(), nullable=False)
-    messages: Mapped[list["StylistMessage"]] = relationship(
+    messages: Mapped[list[StylistMessage]] = relationship(
         back_populates="conversation", cascade="all, delete-orphan", order_by="StylistMessage.created_at"
     )
 

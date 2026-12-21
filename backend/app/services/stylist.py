@@ -47,9 +47,9 @@ OCCASION_KEYWORDS = [
 ]
 
 INTENT_PATTERNS = [
-    ("lacunas", [r"falt(a|ando)", r"comprar", r"lacuna", r"investir em", r"preciso ter"]),
-    ("combinar_peca", [r"combina", r"como (eu )?uso", r"maneiras", r"jeitos", r"com o que", r"formas de usar"]),
     ("elegante", [r"elegante", r"arrumad", r"sofisticad", r"chique", r"mais social"]),
+    ("lacunas", [r"falt(a|ando)", r"(?<!sem )comprar", r"lacuna", r"investir em", r"preciso ter"]),
+    ("combinar_peca", [r"combina", r"como (eu )?uso", r"maneiras", r"jeitos", r"com o que", r"formas de usar"]),
     ("sugerir_look", [r"o que (eu )?(posso )?vest", r"vestir", r"\blook\b", r"usar (hoje|amanha)", r"roupa para", r"me ajuda"]),
 ]
 
@@ -97,7 +97,7 @@ def _wardrobe_digest(items: list[WardrobeItem], limit: int = 40) -> str:
 
 
 def _llm_phrase(db: Session, providers: Providers, user: User, system: str, prompt: str, allowed_names: set[str],
-                all_names: set[str]) -> tuple[str | None, str]:
+                all_names: set[str], required_names: set[str] | None = None) -> tuple[str | None, str]:
     lp = providers.language
     c = consent.latest(db, user.id, "ai_text_processing")
     if not lp.available() or c is None or not c.granted:
@@ -110,6 +110,9 @@ def _llm_phrase(db: Session, providers: Providers, user: User, system: str, prom
         foreign = [n for n in all_names - allowed_names if len(n) > 5 and _norm(n) in low]
         if foreign or len(text) < 15:
             raise LanguageProviderError("resposta sem aterramento")
+        omitted = [n for n in (required_names or set()) if _norm(n) not in low]
+        if omitted:  # observed with Qwen2.5-1.5B: it dropped the top of the look
+            raise LanguageProviderError("resposta omitiu peças do look")
         db.add(AIInteraction(user_id=user.id, task_type="stylist_chat", provider=lp.name, model=lp.model,
                              latency_ms=res.latency_ms, status="ok", token_usage=res.usage or None))
         return text[:1500], f"ia:{lp.model}"
@@ -189,7 +192,9 @@ def chat(db: Session, providers: Providers, user: User, message: str, conversati
                               " ".join(o.recommendation_reason["por_que_funciona"][:2]) for n, o in enumerate(outfits))
             ai_text, generated = _llm_phrase(db, providers, user, SYSTEM,
                                              f"Pergunta: {message}\nLooks montados pelo app:\n{facts}\n"
-                                             f"Clima: {weather_label or 'indisponível'}\nEscreva a resposta.", allowed, names_all)
+                                             f"Clima: {weather_label or 'indisponível'}\n"
+                                             "Escreva a resposta citando pelo nome TODAS as peças do Look 1.", allowed, names_all,
+                                             {oi.item.name for oi in outfits[0].items if oi.role != "bag"})
             reply = ai_text or reply
             if ai_text is None:
                 generated = generated if generated != "regras" else "regras"
