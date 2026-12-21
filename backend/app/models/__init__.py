@@ -206,6 +206,10 @@ class WardrobeItem(Base):
     created_at: Mapped[datetime] = _now_col()
     updated_at: Mapped[datetime] = mapped_column(TS, server_default=func.now(), onupdate=func.now(), nullable=False)
 
+    @property
+    def archived(self) -> bool:
+        return self.archived_at is not None
+
 
 class WearEvent(Base):
     __tablename__ = "wear_events"
