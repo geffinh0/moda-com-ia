@@ -15,7 +15,7 @@ from sqlalchemy import text
 from app import errors
 from app.api.v1 import account, discover, outfits, stylist, wardrobe
 from app.config import get_settings
-from app.db import get_engine
+from app.db import get_engine, role_bypasses_rls
 from app.logging_setup import configure
 from app.providers.registry import build_providers
 from app.providers.storage import LocalStorage
@@ -29,6 +29,8 @@ def create_app() -> FastAPI:
     app = FastAPI(title=settings.app_name, version="0.1.0",
                   docs_url="/docs" if settings.environment != "production" else None, redoc_url=None)
     app.state.providers = build_providers(settings)
+    if settings.environment == "production" and role_bypasses_rls():
+        raise RuntimeError("O papel do banco ignora RLS (superusuário/BYPASSRLS). Use um papel dedicado sem esses atributos.")
     errors.install(app)
     app.add_middleware(CORSMiddleware, allow_origins=settings.cors_origins, allow_credentials=False,
                        allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"], allow_headers=["Authorization", "Content-Type"])
@@ -59,14 +61,15 @@ def create_app() -> FastAPI:
 
     @app.get("/health", tags=["ops"])
     def health():
-        db_ok = True
+        db_ok, rls = True, None
         try:
             with get_engine().connect() as c:
                 c.execute(text("SELECT 1"))
+            rls = not role_bypasses_rls()
         except Exception:  # noqa: BLE001
             db_ok = False
         p = app.state.providers
-        body = {"status": "ok" if db_ok else "degraded", "database": db_ok,
+        body = {"status": "ok" if db_ok else "degraded", "database": db_ok, "row_level_security_effective": rls,
                 "language_model": p.language.available(), "weather": p.weather.enabled,
                 "vision": p.vision is not None, "background_removal": p.background.name}
         return JSONResponse(body, status_code=200 if db_ok else 503)

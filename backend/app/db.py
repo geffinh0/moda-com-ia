@@ -75,3 +75,12 @@ def get_db() -> Iterator[Session]:
         yield db
     finally:
         db.close()
+
+
+def role_bypasses_rls(engine=None) -> bool:
+    """True if the connected role is superuser or BYPASSRLS — row-level security would not apply."""
+    from sqlalchemy import text
+
+    with (engine or get_engine()).connect() as c:
+        row = c.execute(text("SELECT rolsuper OR rolbypassrls FROM pg_roles WHERE rolname = current_user")).first()
+    return bool(row and row[0])

@@ -504,3 +504,10 @@ def test_health_and_security_headers(client):
 @pytest.mark.parametrize("path", ["/api/v1/wardrobe", "/api/v1/outfits", "/api/v1/me/measurements", "/api/v1/privacy/export"])
 def test_protected_endpoints_require_auth(client, path):
     assert client.get(path).status_code == 401
+
+
+def test_health_reports_rls_effective_for_app_role(client):
+    r = client.get("/health")
+    assert r.status_code == 200
+    # The test role is NOSUPERUSER NOBYPASSRLS, so policies really apply.
+    assert r.json()["row_level_security_effective"] is True

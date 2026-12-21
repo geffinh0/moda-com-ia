@@ -13,6 +13,7 @@ from __future__ import annotations
 import json
 import sys
 from datetime import date
+from pathlib import Path
 
 from pydantic import BaseModel, Field, HttpUrl
 
@@ -36,7 +37,7 @@ class ChartFile(BaseModel):
 
 
 def main(path: str) -> None:
-    spec = ChartFile.model_validate(json.loads(open(path, encoding="utf-8").read()))
+    spec = ChartFile.model_validate(json.loads(Path(path).read_text(encoding="utf-8")))
     if (date.today() - spec.checked_at).days > 365:
         print("AVISO: tabela conferida há mais de 1 ano; será marcada como 'stale'.")
     db = session_factory()()

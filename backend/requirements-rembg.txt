@@ -1,0 +1,3 @@
+# Opcional: recorte de fundo local (BACKGROUND_PROVIDER=rembg). rembg é MIT; use APENAS modelos
+# com licença comercial (padrão birefnet-general-lite, MIT). Modelos bria-* são bloqueados no código.
+rembg[cpu]>=2.0.60
