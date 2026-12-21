@@ -71,10 +71,10 @@ class DateNumeral extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('${date.day}', style: display(c.maxWidth * 0.62, color: Couture.bone.withValues(alpha: 0.9), height: 0.82)),
+            Text('${date.day}', style: display(c.maxWidth * 0.62, color: Couture.bone.withValues(alpha: 0.9), height: 0.82, highContrast: true)),
             Padding(
               padding: EdgeInsets.only(left: c.maxWidth * 0.12),
-              child: Text(month, style: display(c.maxWidth * 0.09, italic: true, color: Couture.brass)),
+              child: Text(month, style: display(c.maxWidth * 0.09, italic: true, color: Couture.brass, highContrast: true)),
             ),
           ],
         ),

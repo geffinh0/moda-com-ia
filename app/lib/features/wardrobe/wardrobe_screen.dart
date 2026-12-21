@@ -8,7 +8,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/models.dart';
 import '../../core/providers.dart';
 import '../../design/components/basics.dart';
-import '../../design/components/garment.dart';
+import '../../design/components/couture.dart';
+import '../../design/components/rail.dart';
 import '../../design/tokens.dart';
 
 class WardrobeScreen extends ConsumerStatefulWidget {
@@ -84,11 +85,6 @@ class _WardrobeScreenState extends ConsumerState<WardrobeScreen> {
     final totalAll = counts.values.fold<int>(0, (a, b) => a + (b as int));
 
     return Scaffold(
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: _addSheet,
-        icon: const Icon(LucideIcons.plus),
-        label: const Text('Adicionar peça'),
-      ),
       body: SafeArea(
         child: RefreshIndicator(
           onRefresh: () async => invalidateWardrobe(ref),
@@ -100,8 +96,16 @@ class _WardrobeScreenState extends ConsumerState<WardrobeScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Eyebrow(totalAll == 0 ? 'Seu acervo' : '$totalAll peça${totalAll == 1 ? '' : 's'}'),
-                      const SizedBox(height: Space.sm),
+                      Row(
+                        children: [
+                          Expanded(child: Eyebrow(totalAll == 0 ? 'Seu acervo' : '$totalAll peça${totalAll == 1 ? '' : 's'}')),
+                          TextButton.icon(
+                            onPressed: _addSheet,
+                            icon: const Icon(LucideIcons.plus, size: 18),
+                            label: const Text('Adicionar peça'),
+                          ),
+                        ],
+                      ),
                       Semantics(header: true, child: Text('Guarda-roupa', style: display(36))),
                       const SizedBox(height: Space.lg),
                       TextField(
@@ -129,49 +133,33 @@ class _WardrobeScreenState extends ConsumerState<WardrobeScreen> {
               ),
               if (cat != null)
                 SliverToBoxAdapter(
-                  child: SizedBox(
-                    height: 48,
-                    child: ListView(
-                      scrollDirection: Axis.horizontal,
-                      padding: Space.screen,
-                      children: [
-                        _chip('Todas', q.category == null, () => _setQuery(q.copy(clearCategory: true))),
-                        for (final c in cat.categories)
-                          _chip(
-                            '${c.label}${counts[c.key] != null ? ' · ${counts[c.key]}' : ''}',
-                            q.category == c.key,
-                            () => _setQuery(q.category == c.key ? q.copy(clearCategory: true) : q.copy(category: c.key)),
-                          ),
-                      ],
-                    ),
+                  child: WordTabs<String?>(
+                    options: [
+                      (null, 'Todas'),
+                      for (final c in cat.categories)
+                        if ((counts[c.key] ?? 0) > 0 || q.category == c.key) (c.key, '${_short(c.label)} ${counts[c.key] ?? 0}'),
+                    ],
+                    selected: q.category,
+                    onSelected: (k) => _setQuery(k == null ? q.copy(clearCategory: true) : q.copy(category: k)),
                   ),
                 ),
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(0, Space.sm, 12, Space.md),
+                  padding: const EdgeInsets.fromLTRB(0, 0, 12, 0),
                   child: Row(
                     children: [
                       Expanded(
-                        child: SingleChildScrollView(
-                          scrollDirection: Axis.horizontal,
+                        child: WordTabs<String?>(
                           padding: const EdgeInsets.only(left: 20),
-                          child: Row(
-                            spacing: Space.sm,
-                            children: [
-                              for (final (k, l, i) in const [
-                                ('favoritos', 'Favoritas', LucideIcons.heart),
-                                ('lavar', 'Para lavar', LucideIcons.washingMachine),
-                                ('parados', 'Paradas há 60 dias', LucideIcons.hourglass),
-                                ('arquivadas', 'Arquivadas', LucideIcons.archive),
-                              ])
-                                FilterChip(
-                                  avatar: Icon(i, size: 16),
-                                  label: Text(l),
-                                  selected: q.filter == k,
-                                  onSelected: (v) => _setQuery(v ? q.copy(filter: k) : q.copy(clearFilter: true)),
-                                ),
-                            ],
-                          ),
+                          options: const [
+                            (null, 'Em uso'),
+                            ('favoritos', 'Favoritas'),
+                            ('lavar', 'Para lavar'),
+                            ('parados', 'Paradas há 60 dias'),
+                            ('arquivadas', 'Arquivadas'),
+                          ],
+                          selected: q.filter,
+                          onSelected: (k) => _setQuery(k == null ? q.copy(clearFilter: true) : q.copy(filter: k)),
                         ),
                       ),
                       PopupMenuButton<String>(
@@ -229,21 +217,16 @@ class _WardrobeScreenState extends ConsumerState<WardrobeScreen> {
                   }
                   final total = p['total'] as int;
                   return [
-                    SliverPadding(
-                      padding: const EdgeInsets.fromLTRB(20, 0, 20, 0),
-                      sliver: SliverGrid(
-                        gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-                          maxCrossAxisExtent: 200,
-                          mainAxisSpacing: Space.lg,
-                          crossAxisSpacing: Space.md,
-                          childAspectRatio: 0.68,
+                    for (final c in cat?.categories ?? const <Option>[])
+                      if (items.any((i) => i.category == c.key))
+                        SliverToBoxAdapter(
+                          child: WardrobeRail(
+                            title: _short(c.label),
+                            hanging: hangingCategories.contains(c.key),
+                            items: [for (final i in items) if (i.category == c.key) i],
+                            onTap: (i) => context.push('/peca/${i.id}'),
+                          ),
                         ),
-                        delegate: SliverChildBuilderDelegate(
-                          (_, i) => GarmentCard(items[i], onTap: () => context.push('/peca/${items[i].id}')),
-                          childCount: items.length,
-                        ),
-                      ),
-                    ),
                     if (total > items.length)
                       SliverToBoxAdapter(
                         child: Padding(
@@ -266,8 +249,6 @@ class _WardrobeScreenState extends ConsumerState<WardrobeScreen> {
     );
   }
 
-  Widget _chip(String label, bool selected, VoidCallback onTap) => Padding(
-    padding: const EdgeInsets.only(right: Space.sm),
-    child: ChoiceChip(label: Text(label), selected: selected, onSelected: (_) => onTap()),
-  );
+  /// Catalogue labels carry examples in parentheses; the tab only needs the name.
+  static String _short(String label) => label.split(' (').first;
 }

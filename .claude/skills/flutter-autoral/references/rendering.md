@@ -95,3 +95,7 @@ Couture Lab. Flutter 3.50 / Dart 3.14 in this repo; Material lives in the
   committing to it. Marketplace files carry their own licences: read each.
 - A Rive file is an asset with weight; measure before adding. Not needed for
   anything a `CustomPainter` + `AnimationController` does in 100 lines.
+
+## Variable display fonts: check the punctuation
+
+Bodoni Moda (variable, `opsz` 6–96): above `opsz` ≈ 20 the horizontal bars of hyphen, en/em dash, minus, plus and equals become hairlines that disappear on screen at any DPR, so "Guarda-roupa" renders as "Guarda roupa". In the app `display()` caps `opsz` at 18 and only fixed text without those signs (`highContrast: true`) gets the full axis. Before adopting any variable display face, render `- – — + =` at the sizes you plan to use.

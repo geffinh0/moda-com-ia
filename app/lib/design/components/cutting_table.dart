@@ -112,26 +112,31 @@ class TableSurface extends StatelessWidget {
 
 /// One garment as it lies on the table.
 class TablePiece extends StatelessWidget {
-  const TablePiece(this.item, {super.key});
+  const TablePiece(this.item, {super.key, this.alignment = Alignment.center});
   final WardrobeItem item;
+
+  /// Where a cutout sits in its box (bottom for things standing on a shelf).
+  final Alignment alignment;
   @override
   Widget build(BuildContext context) {
     final url = item.imageUrl ?? item.thumbUrl;
     if (url == null) return _Tag(item);
-    if (item.cutout) return _Cutout(url, fallback: _Tag(item));
+    if (item.cutout) return _Cutout(url, alignment: alignment, fallback: _Tag(item));
     return _Print(url, fallback: _Tag(item));
   }
 }
 
 class _Cutout extends StatelessWidget {
-  const _Cutout(this.url, {required this.fallback});
+  const _Cutout(this.url, {required this.fallback, required this.alignment});
   final String url;
+  final Alignment alignment;
   final Widget fallback;
   @override
   Widget build(BuildContext context) {
     Widget img({ColorFilter? filter}) => Image.network(
       url,
       fit: BoxFit.contain,
+      alignment: alignment,
       gaplessPlayback: true,
       color: filter == null ? null : const Color(0x8C000000),
       colorBlendMode: filter == null ? null : BlendMode.srcIn,

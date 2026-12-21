@@ -82,15 +82,23 @@ TextStyle ui(double size, {FontWeight weight = FontWeight.w400, Color? color, do
       fontFeatures: tabular ? const [FontFeature.tabularFigures()] : null,
     );
 
-/// Display text only (look names, the date, one headline per screen). Bodoni
-/// Moda has an optical-size axis: large sizes get the high-contrast cut.
-TextStyle display(double size, {Color? color, bool italic = false, double height = 1.05, FontWeight weight = FontWeight.w400}) =>
+/// Display text only (look names, the date, one headline per screen).
+///
+/// Bodoni Moda has an optical-size axis, but above opsz ≈ 20 its horizontal
+/// bars become hairlines that vanish on screen: hyphen, en/em dash, minus,
+/// plus and equals disappear ("Guarda-roupa" reads "Guarda roupa"). So the
+/// axis is capped at 18 by default; pass [highContrast] only for fixed text
+/// known to contain none of those signs (a day numeral, a month name).
+TextStyle display(double size, {Color? color, bool italic = false, double height = 1.05, FontWeight weight = FontWeight.w400, bool highContrast = false}) =>
     TextStyle(
       fontFamily: Fonts.display,
       fontSize: size,
       fontStyle: italic ? FontStyle.italic : FontStyle.normal,
       fontWeight: weight,
-      fontVariations: [FontVariation('wght', weight.value.toDouble()), FontVariation('opsz', size.clamp(6, 96).toDouble())],
+      fontVariations: [
+        FontVariation('wght', weight.value.toDouble()),
+        FontVariation('opsz', highContrast ? size.clamp(6, 96).toDouble() : size.clamp(6, 18).toDouble()),
+      ],
       color: color ?? AppColors.ink,
       height: height,
       letterSpacing: size > 40 ? -size * 0.02 : 0,

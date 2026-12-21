@@ -7,7 +7,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/models.dart';
 import '../../core/providers.dart';
 import '../../design/components/basics.dart';
-import '../../design/components/garment.dart';
+import '../../design/components/couture.dart';
+import '../../design/components/cutting_table.dart';
 import '../../design/tokens.dart';
 
 final _historyProvider = FutureProvider.family<Json, String>((ref, id) => ref.watch(apiProvider).get<Json>('/wardrobe/$id/history'));
@@ -51,24 +52,31 @@ class ItemDetailScreen extends ConsumerWidget {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(20, 0, 20, Space.xxxl),
               children: [
-                AspectRatio(
-                  aspectRatio: 4 / 5,
-                  child: it.imageUrl != null
-                      ? ClipRRect(
-                          borderRadius: const BorderRadius.all(Radii.sm),
-                          child: ColoredBox(
-                            color: const Color(0xFFF1ECE1),
-                            child: Image.network(it.imageUrl!, fit: BoxFit.contain, semanticLabel: 'Foto de ${it.name}'),
-                          ),
-                        )
-                      : GarmentThumb(it),
+                // The piece on its own cutting table, like a card in an archive drawer.
+                Semantics(
+                  image: true,
+                  label: 'Foto de ${it.name}',
+                  excludeSemantics: true,
+                  child: ClipRRect(
+                    borderRadius: const BorderRadius.all(Radii.lg),
+                    child: AspectRatio(
+                      aspectRatio: 4 / 5,
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          const TableSurface(),
+                          Padding(padding: const EdgeInsets.all(Space.xl), child: TablePiece(it)),
+                        ],
+                      ),
+                    ),
+                  ),
                 ),
                 const SizedBox(height: Space.lg),
                 Eyebrow(
                   [
                     cat?.label(cat.categories, it.category) ?? it.category,
                     if (it.subcategory != null) it.subcategory!.replaceAll('_', ' '),
-                  ].join(' · '),
+                  ].join(', '),
                 ),
                 const SizedBox(height: Space.sm),
                 Semantics(header: true, child: Text(it.name, style: display(32))),
@@ -162,15 +170,11 @@ class _LaundryControl extends StatelessWidget {
   final WardrobeItem item;
   final ValueChanged<String> onChange;
   @override
-  Widget build(BuildContext context) => SegmentedButton<String>(
-    showSelectedIcon: false,
-    segments: const [
-      ButtonSegment(value: 'clean', label: Text('Disponível'), icon: Icon(LucideIcons.check, size: 16)),
-      ButtonSegment(value: 'dirty', label: Text('Para lavar'), icon: Icon(LucideIcons.shirt, size: 16)),
-      ButtonSegment(value: 'in_laundry', label: Text('Lavando'), icon: Icon(LucideIcons.washingMachine, size: 16)),
-    ],
-    selected: {item.laundry},
-    onSelectionChanged: (s) => onChange(s.first),
+  Widget build(BuildContext context) => WordTabs<String>(
+    padding: EdgeInsets.zero,
+    options: const [('clean', 'Disponível'), ('dirty', 'Para lavar'), ('in_laundry', 'Lavando')],
+    selected: item.laundry,
+    onSelected: onChange,
   );
 }
 
