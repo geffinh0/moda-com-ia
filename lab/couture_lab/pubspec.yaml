@@ -22,7 +22,7 @@ flutter:
   uses-material-design: true
 
   shaders:
-    - shaders/twill.frag
+    - shaders/fabric_light.frag
     - shaders/cut_transition.frag
     - shaders/silk_ripple.frag
 
@@ -43,6 +43,9 @@ flutter:
         - asset: assets/fonts/CormorantGaramond-Variable.ttf
 
   assets:
+    - assets/photos/
+    - assets/textures/
+    - assets/CREDITS.md
     - assets/fonts/OFL-BodoniModa.txt
     - assets/fonts/OFL-Manrope.txt
     - assets/fonts/OFL-InstrumentSerif.txt

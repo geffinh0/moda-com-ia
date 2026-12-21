@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'couture/photos.dart';
 import 'couture/tokens.dart';
 import 'experiments/e01_creative_canvas.dart';
 import 'experiments/e02_gesture_lab.dart';
@@ -8,7 +9,13 @@ import 'experiments/e04_motion_lab.dart';
 import 'experiments/e05_editorial_lab.dart';
 import 'experiments/e06_interactive_wardrobe.dart';
 
-void main() => runApp(const CoutureLabApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  // ~600 KB of photos and scans, decoded once so Canvas code can draw them
+  // synchronously. Anything that fails falls back to vectors / flat colour.
+  await PhotoBank.loadAll();
+  runApp(const CoutureLabApp());
+}
 
 class Experiment {
   const Experiment(this.number, this.title, this.question, this.builder);

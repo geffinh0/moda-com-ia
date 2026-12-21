@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../couture/garments.dart';
 import '../couture/lab_kit.dart';
+import '../couture/photos.dart';
 import '../couture/tokens.dart';
 
 /// 06 — Interactive Wardrobe: the atelier.
@@ -73,7 +74,15 @@ class _InteractiveWardrobeLabState extends State<InteractiveWardrobeLab> {
       background: Couture.deepForest,
       child: Column(
         children: [
-          Expanded(child: _table()),
+          Expanded(
+            child: DecoratedBox(
+              // Real closet photo, blurred + darkened offline (no runtime blur).
+              decoration: const BoxDecoration(
+                image: DecorationImage(image: AssetImage('assets/photos/closet_fundo.webp'), fit: BoxFit.cover),
+              ),
+              child: _table(),
+            ),
+          ),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
             child: Semantics(
@@ -105,11 +114,11 @@ class _InteractiveWardrobeLabState extends State<InteractiveWardrobeLab> {
               children: [
                 Positioned.fill(child: CustomPaint(painter: _SlotHintPainter(_incoming?.slot))),
                 Positioned(
-                  right: 4,
-                  top: 0,
+                  left: 4,
+                  bottom: 0,
                   child: ExcludeSemantics(
                     child: Text('$_combinationCount combinações\npossíveis no seu armário',
-                        textAlign: TextAlign.right, style: sans(11, color: Couture.stone, height: 1.3)),
+                        style: sans(11, color: Couture.stone, height: 1.3)),
                   ),
                 ),
                 for (final slot in slotOrder)
@@ -196,11 +205,34 @@ class _InteractiveWardrobeLabState extends State<InteractiveWardrobeLab> {
   Widget _rail() {
     final items = _focus == null ? wardrobe : [...wardrobe.where((g) => g.slot == _focus), ...wardrobe.where((g) => g.slot != _focus)];
     return Container(
-      height: 150,
+      height: 168,
       color: Couture.obsidian,
       child: Stack(
         children: [
-          const Positioned(left: 0, right: 0, top: 14, child: SizedBox(height: 3, child: ColoredBox(color: Couture.brass))),
+          // Chrome rail bar.
+          Positioned(
+            left: 0,
+            right: 0,
+            top: 12,
+            child: Container(
+              height: 4,
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [Color(0xFFE4E2DC), Color(0xFF8E8C86), Color(0xFF55544F)],
+                ),
+              ),
+            ),
+          ),
+          // Walnut shelf for shoes and bags (CC0 scan).
+          Positioned(
+            left: 0,
+            right: 0,
+            top: 120,
+            height: 10,
+            child: CustomPaint(painter: _ShelfPainter()),
+          ),
           ListView.builder(
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(horizontal: 8),
@@ -238,19 +270,44 @@ class _RailItem extends StatelessWidget {
   final Garment g;
   final bool inLook, dim;
 
+  bool get _onShelf => g.slot == Slot.shoes || g.slot == Slot.bag;
+
   @override
   Widget build(BuildContext context) {
+    final Widget piece;
+    if (_onShelf) {
+      piece = Align(
+        alignment: Alignment.bottomCenter,
+        child: Padding(padding: const EdgeInsets.fromLTRB(10, 0, 10, 0), child: SizedBox(height: 64, child: GarmentView(g))),
+      );
+    } else if (g.hasHanger) {
+      // Photographed on its own hanger: it hangs straight from the rail.
+      piece = Align(
+        alignment: Alignment.topCenter,
+        child: Padding(padding: const EdgeInsets.only(top: 6), child: SizedBox(height: 104, child: GarmentView(g))),
+      );
+    } else {
+      // Folded over a real wooden hanger.
+      piece = Stack(
+        alignment: Alignment.topCenter,
+        children: [
+          Padding(padding: const EdgeInsets.only(top: 30), child: SizedBox(height: 78, child: GarmentView(g))),
+          const Positioned(
+            top: 4,
+            child: SizedBox(width: 62, child: Image(image: AssetImage('assets/photos/cabide.webp'), fit: BoxFit.contain)),
+          ),
+        ],
+      );
+    }
     return AnimatedOpacity(
       duration: CoutureMotion.of(context, CoutureMotion.quick),
       opacity: dim ? 0.35 : 1,
       child: SizedBox(
-        width: 92,
+        width: 96,
         child: Column(
           children: [
-            const SizedBox(height: 6),
-            CustomPaint(size: const Size(24, 18), painter: _HookPainter()),
-            SizedBox(height: 74, child: Padding(padding: const EdgeInsets.symmetric(horizontal: 8), child: GarmentView(g))),
-            const SizedBox(height: 6),
+            SizedBox(height: 120, child: piece),
+            const SizedBox(height: 14),
             Text(g.name,
                 maxLines: 2,
                 textAlign: TextAlign.center,
@@ -262,25 +319,15 @@ class _RailItem extends StatelessWidget {
   }
 }
 
-class _HookPainter extends CustomPainter {
+class _ShelfPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
-    final p = Paint()
-      ..color = Couture.stone
-      ..strokeWidth = 1.3
-      ..style = PaintingStyle.stroke;
-    final c = size.width / 2;
-    canvas.drawPath(
-        Path()
-          ..moveTo(c, size.height)
-          ..lineTo(c, 6)
-          ..arcToPoint(Offset(c + 5, 2), radius: const Radius.circular(4)),
-        p);
-    canvas.drawLine(Offset(0, size.height), Offset(size.width, size.height), p);
+    canvas.drawRect(Offset.zero & size, texturePaint('black_walnut_veneer_01', scale: 0.5));
+    canvas.drawRect(Rect.fromLTWH(0, 0, size.width, 1.5), Paint()..color = const Color(0x55FFFFFF));
   }
 
   @override
-  bool shouldRepaint(_HookPainter old) => false;
+  bool shouldRepaint(_ShelfPainter old) => false;
 }
 
 class _SlotHintPainter extends CustomPainter {

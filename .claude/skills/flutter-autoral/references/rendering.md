@@ -28,9 +28,12 @@ Couture Lab. Flutter 3.50 / Dart 3.14 in this repo; Material lives in the
   `FragmentProgram.fromAsset` and **cache the program** (a provider/static
   future). Create `FragmentShader` per widget instance, reuse it across
   frames, `dispose()` it.
-- Uniforms are looked up by name: `shader.getUniformFloat('uTime')`,
-  `getUniformVec2/3/4`, `getImageSampler('uTex')`. Keep the slot objects;
-  set values each frame. Unset floats default to 0.
+- Float uniforms are looked up by name: `shader.getUniformFloat('uTime')`,
+  `getUniformVec2/3/4`. Unset floats default to 0.
+- **Samplers: bind by index, `shader.setImageSampler(0, image)`**, in the
+  order the `sampler2D`s are declared. `getImageSampler('uTex')` throws
+  `UnsupportedError` on Flutter web (CanvasKit and Skwasm) in 3.50 — found
+  in the Couture Lab, verified in the engine source.
 - `#include <flutter/runtime_effect.glsl>` and use `FlutterFragCoord()`,
   never `gl_FragCoord`. Output is premultiplied alpha.
 - Limits: only `sampler2D`, only 2-arg `texture()`, no UBO/SSBO, no

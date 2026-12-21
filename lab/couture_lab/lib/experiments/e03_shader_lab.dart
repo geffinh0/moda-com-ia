@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../couture/garments.dart';
 import '../couture/lab_kit.dart';
+import '../couture/photos.dart';
 import '../couture/tokens.dart';
 
 /// 03 — Shader Lab.
@@ -20,21 +21,21 @@ class ShaderLab extends StatefulWidget {
   State<ShaderLab> createState() => _ShaderLabState();
 }
 
-enum _Mode { twill, cut, silk }
+enum _Mode { fabric, cut, silk }
 
 class _ShaderLabState extends State<ShaderLab> with TickerProviderStateMixin {
-  _Mode _mode = _Mode.twill;
-  ui.FragmentProgram? _twill, _cut, _silk;
+  _Mode _mode = _Mode.fabric;
+  ui.FragmentProgram? _fabric, _cut, _silk;
   bool _loaded = false;
 
   @override
   void initState() {
     super.initState();
-    Future.wait([ShaderCache.load('twill'), ShaderCache.load('cut_transition'), ShaderCache.load('silk_ripple')])
+    Future.wait([ShaderCache.load('fabric_light'), ShaderCache.load('cut_transition'), ShaderCache.load('silk_ripple')])
         .then((p) {
       if (!mounted) return;
       setState(() {
-        _twill = p[0];
+        _fabric = p[0];
         _cut = p[1];
         _silk = p[2];
         _loaded = true;
@@ -47,7 +48,7 @@ class _ShaderLabState extends State<ShaderLab> with TickerProviderStateMixin {
     final body = !_loaded
         ? const SizedBox.shrink()
         : switch (_mode) {
-            _Mode.twill => _TwillSurface(program: _twill, key: const ValueKey('twill')),
+            _Mode.fabric => _FabricSurface(program: _fabric, key: const ValueKey('fabric')),
             _Mode.cut => _CutSurface(program: _cut, key: const ValueKey('cut')),
             _Mode.silk => _SilkSurface(program: _silk, key: const ValueKey('silk')),
           };
@@ -64,7 +65,7 @@ class _ShaderLabState extends State<ShaderLab> with TickerProviderStateMixin {
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
-                LabAction('Sarja', active: _mode == _Mode.twill, onTap: () => setState(() => _mode = _Mode.twill)),
+                LabAction('Tecido', active: _mode == _Mode.fabric, onTap: () => setState(() => _mode = _Mode.fabric)),
                 LabAction('Corte', active: _mode == _Mode.cut, onTap: () => setState(() => _mode = _Mode.cut)),
                 LabAction('Seda', active: _mode == _Mode.silk, onTap: () => setState(() => _mode = _Mode.silk)),
               ],
@@ -80,20 +81,25 @@ String _fallbackNote(ui.FragmentProgram? p, bool reduced) =>
     p == null ? 'Shader indisponível neste renderizador: mostrando versão estática.' : reduced ? 'Movimento reduzido: efeito parado.' : '';
 
 // ---------------------------------------------------------------------------
-// Twill: procedural cloth with a raking light that follows the finger.
+// Fabric: a real scan (CC0) with relief lit by a light that follows the finger.
 // ---------------------------------------------------------------------------
-class _TwillSurface extends StatefulWidget {
-  const _TwillSurface({super.key, required this.program});
+class _FabricSurface extends StatefulWidget {
+  const _FabricSurface({super.key, required this.program});
   final ui.FragmentProgram? program;
   @override
-  State<_TwillSurface> createState() => _TwillSurfaceState();
+  State<_FabricSurface> createState() => _FabricSurfaceState();
 }
 
-class _TwillSurfaceState extends State<_TwillSurface> with SingleTickerProviderStateMixin {
-  late final Ticker _ticker = createTicker((e) => _time.value = e.inMilliseconds / 1000);
-  final _time = ValueNotifier<double>(0);
+const _fabrics = [
+  ('poly_wool_herringbone', 'Lã espinha de peixe', 'A espinha de peixe aparece quando a luz passa rasante, como na mão.'),
+  ('denim_fabric', 'Denim', 'A diagonal da sarja do jeans ganha relevo com a luz.'),
+  ('rough_linen', 'Linho cru', 'O fio irregular do linho é o que faz ele parecer linho.'),
+];
+
+class _FabricSurfaceState extends State<_FabricSurface> {
   final _light = ValueNotifier<Offset>(const Offset(0.3, 0.25));
   ui.FragmentShader? _shader;
+  int _fabric = 0;
 
   @override
   void initState() {
@@ -102,16 +108,8 @@ class _TwillSurfaceState extends State<_TwillSurface> with SingleTickerProviderS
   }
 
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (!CoutureMotion.reduced(context) && _shader != null && !_ticker.isActive) _ticker.start();
-  }
-
-  @override
   void dispose() {
-    _ticker.dispose();
     _shader?.dispose();
-    _time.dispose();
     _light.dispose();
     super.dispose();
   }
@@ -121,66 +119,68 @@ class _TwillSurfaceState extends State<_TwillSurface> with SingleTickerProviderS
 
   @override
   Widget build(BuildContext context) {
-    final note = _fallbackNote(widget.program, CoutureMotion.reduced(context));
+    final (id, name, note) = _fabrics[_fabric];
+    final fallback = _fallbackNote(widget.program, false);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Expanded(
           child: LayoutBuilder(builder: (context, c) {
             return Semantics(
-              label: 'Amostra de sarja de lã. Arraste para mover a luz sobre o tecido.',
+              label: 'Amostra real de $name. Arraste para mover a luz sobre o tecido.',
               child: GestureDetector(
                 onPanDown: (d) => _move(d.localPosition, c.biggest),
                 onPanUpdate: (d) => _move(d.localPosition, c.biggest),
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(3),
                   child: RepaintBoundary(
-                    child: CustomPaint(
-                      size: c.biggest,
-                      painter: _TwillPainter(_shader, _time, _light),
-                    ),
+                    child: CustomPaint(size: c.biggest, painter: _FabricPainter(_shader, id, _light)),
                   ),
                 ),
               ),
             );
           }),
         ),
-        const SizedBox(height: 8),
-        Text('Sarja de lã, verde floresta. Arraste para mover a luz: as nervuras diagonais acendem como no tecido real.',
-            style: sans(12.5, color: Couture.stone, height: 1.35)),
-        if (note.isNotEmpty) Text(note, style: sans(11.5, color: Couture.terracottaText)),
+        const SizedBox(height: 4),
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(children: [
+            for (var i = 0; i < _fabrics.length; i++)
+              LabAction(_fabrics[i].$2, active: i == _fabric, onTap: () => setState(() => _fabric = i)),
+          ]),
+        ),
+        Text('$note Escaneado de tecido real (Poly Haven, CC0).', style: sans(12.5, color: Couture.stone, height: 1.35)),
+        if (fallback.isNotEmpty) Text(fallback, style: sans(11.5, color: Couture.terracottaText)),
       ],
     );
   }
 }
 
-class _TwillPainter extends CustomPainter {
-  _TwillPainter(this.shader, this.time, this.light) : super(repaint: Listenable.merge([time, light]));
+class _FabricPainter extends CustomPainter {
+  _FabricPainter(this.shader, this.texture, this.light) : super(repaint: light);
   final ui.FragmentShader? shader;
-  final ValueNotifier<double> time;
+  final String texture;
   final ValueNotifier<Offset> light;
 
   @override
   void paint(Canvas canvas, Size size) {
+    final img = PhotoBank.texture(texture);
     final s = shader;
-    if (s == null) {
-      canvas.drawRect(
-          Offset.zero & size,
-          Paint()
-            ..shader = ui.Gradient.radial(Offset(light.value.dx * size.width, light.value.dy * size.height), size.longestSide * 0.8,
-                [Couture.green, Couture.deepForest]));
+    if (s == null || img == null) {
+      // Fallback: the scan without relief (or a flat tone if even that failed).
+      canvas.drawRect(Offset.zero & size, texturePaint(texture, scale: 0.6));
       return;
     }
     s.getUniformVec2('uSize').set(size.width, size.height);
-    s.getUniformFloat('uTime').set(time.value);
     s.getUniformVec2('uLight').set(light.value.dx, light.value.dy);
-    s.getUniformVec4('uBase').set(0.094, 0.231, 0.188, 1); // deep forest
-    s.getUniformVec4('uThread').set(0.659, 0.529, 0.345, 1); // brass
+    s.getUniformFloat('uTile').set(img.width * 0.6);
+    s.getUniformVec2('uTexSize').set(img.width.toDouble(), img.height.toDouble());
+    s.setImageSampler(0, img); // uTex — by index: named samplers throw on web
     canvas.drawRect(Offset.zero & size, Paint()..shader = s);
   }
 
   @override
-  bool shouldRepaint(_TwillPainter old) => old.shader != shader;
+  bool shouldRepaint(_FabricPainter old) => old.shader != shader || old.texture != texture;
 }
 
 // ---------------------------------------------------------------------------
@@ -295,8 +295,8 @@ class _CutPainter extends CustomPainter {
     s.getUniformVec2('uSize').set(size.width, size.height);
     s.getUniformFloat('uProgress').set(progress.value);
     s.getUniformVec4('uEdge').set(0.749, 0.627, 0.435, 1); // brassText
-    s.getImageSampler('uFrom').set(from);
-    s.getImageSampler('uTo').set(to);
+    s.setImageSampler(0, from); // uFrom — by index: named samplers throw on web
+    s.setImageSampler(1, to); // uTo
     canvas.drawRect(dst, Paint()..shader = s);
   }
 
@@ -406,7 +406,7 @@ class _SilkPainter extends CustomPainter {
     s.getUniformVec2('uTouch').set(state._touch.dx, state._touch.dy);
     s.getUniformFloat('uTime').set(state._t.value);
     s.getUniformFloat('uAmp').set(state._amp);
-    s.getImageSampler('uImage').set(img);
+    s.setImageSampler(0, img); // uImage — by index: named samplers throw on web
     canvas.drawRect(Offset.zero & size, Paint()..shader = s);
   }
 

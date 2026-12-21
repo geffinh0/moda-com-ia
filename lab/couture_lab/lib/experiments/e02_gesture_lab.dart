@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../couture/garments.dart';
 import '../couture/lab_kit.dart';
+import '../couture/photos.dart';
 import '../couture/tokens.dart';
 
 /// 02 — Gesture Lab: the cutting table.
@@ -60,7 +61,7 @@ class _GestureLabState extends State<GestureLab> with SingleTickerProviderStateM
     final first = _pieces.isEmpty;
     _size = size;
     if (first) {
-      const ids = ['camisa', 'trico', 'jeans', 'saia', 'blazer', 'mocassim', 'tenis', 'bolsa'];
+      const ids = ['camisa', 'trico', 'jeans', 'alfaiataria', 'blazer', 'mocassim', 'tenis', 'bolsa'];
       for (var i = 0; i < ids.length; i++) {
         final col = i % 4, row = i ~/ 4;
         _pieces.add(_Piece(byId(ids[i]), Offset(size.width * (0.13 + col * 0.245), size.height * (0.70 + row * 0.16))));
@@ -295,8 +296,12 @@ class _TablePainter extends CustomPainter {
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1
       ..color = Couture.brass.withValues(alpha: 0.8);
+    // The bench is a real walnut table top (CC0 scan), darkened to sit
+    // under the identity; the look area is marked out on it in chalk.
+    canvas.drawRect(Offset.zero & size, texturePaint('black_walnut_veneer_01', scale: 0.8));
+    canvas.drawRect(Offset.zero & size, Paint()..color = Couture.obsidian.withValues(alpha: 0.55));
     final rr = RRect.fromRectAndRadius(look, const Radius.circular(4));
-    canvas.drawRRect(rr, Paint()..color = Couture.darkSurface);
+    canvas.drawRRect(rr, Paint()..color = Couture.darkSurface.withValues(alpha: 0.82));
     for (final m in (Path()..addRRect(rr)).computeMetrics()) {
       for (var d = 0.0; d < m.length; d += 10) {
         canvas.drawPath(m.extractPath(d, d + 5), p);

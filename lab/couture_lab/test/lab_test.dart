@@ -1,4 +1,5 @@
 import 'package:couture_lab/couture/garments.dart';
+import 'package:couture_lab/couture/photos.dart';
 import 'package:couture_lab/main.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -68,24 +69,39 @@ void main() {
   testWidgets('wardrobe: tapping a rail piece swaps it into the look (tap path for the drag)', (tester) async {
     await _pumpAt(tester, const Size(390, 844), Builder(builder: experiments[5].builder));
     // Focusing the shoes slot brings the shoes to the front of the rail.
-    await tester.tap(find.bySemanticsLabel(RegExp(r'^Calçado: Mocassim de couro')));
+    await tester.tap(find.bySemanticsLabel(RegExp(r'^Calçado: Mocassim de camurça')));
     await tester.pumpAndSettle();
     await tester.tap(find.bySemanticsLabel(RegExp(r'^Tênis branco\. Toque')));
     await tester.pumpAndSettle();
-    expect(find.text('Tênis branco no lugar de Mocassim de couro.'), findsOneWidget);
+    expect(find.text('Tênis branco no lugar de Mocassim de camurça.'), findsOneWidget);
   });
 
   testWidgets('gesture lab: "Levar ao look" puts the selected piece in the look', (tester) async {
     await _pumpAt(tester, const Size(390, 844), Builder(builder: experiments[1].builder));
-    await tester.tap(find.bySemanticsLabel(RegExp(r'^Jeans reto, na mesa')));
+    await tester.tap(find.bySemanticsLabel(RegExp(r'^Jeans azul, na mesa')));
     await tester.pump();
     await tester.tap(find.text('Levar ao look'));
     await tester.pumpAndSettle();
-    expect(find.bySemanticsLabel(RegExp(r'^Jeans reto, no look')), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp(r'^Jeans azul, no look')), findsOneWidget);
   });
 
   testWidgets('tap targets in the lab chrome meet 48dp', (tester) async {
     await _pumpAt(tester, const Size(390, 844), Builder(builder: experiments[0].builder));
     await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+  });
+
+  testWidgets('every real photo and texture decodes (no silent fallback to drawings)', (tester) async {
+    await tester.runAsync(PhotoBank.loadAll);
+    for (final g in PhotoBank.garments) {
+      expect(PhotoBank.photo(g), isNotNull, reason: g);
+    }
+    for (final t in PhotoBank.textures) {
+      expect(PhotoBank.texture(t), isNotNull, reason: t);
+    }
+    // Aspect ratios declared in code match the files.
+    for (final g in wardrobe) {
+      final img = PhotoBank.photo(g.id)!;
+      expect(g.photoAspect, closeTo(img.width / img.height, 0.01), reason: g.id);
+    }
   });
 }

@@ -3,12 +3,14 @@ import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'photos.dart';
 import 'tokens.dart';
 
-/// Garment silhouettes drawn as flat-lay vectors. Original drawings for the
-/// Lab: no third-party photography, so every screenshot is safe to publish.
-/// A flat lay (clothes laid on a surface) shows a look without depicting a
-/// body, so no body type becomes the implicit default.
+/// Garments are real photographs (Unsplash License, cut out with an MIT
+/// model — see assets/CREDITS.md). The vector silhouettes below are only a
+/// fallback when an image fails to decode (and what widget tests render,
+/// since they don't decode assets). Laying clothes on a table shows a look
+/// without depicting a body, so no body type becomes the implicit default.
 enum Cut { tee, shirt, blazer, trousers, skirt, dress, loafer, sneaker, bag }
 
 enum Slot { outer, top, bottom, onePiece, shoes, bag }
@@ -25,12 +27,14 @@ extension SlotLabel on Slot {
 }
 
 class Garment {
-  const Garment(this.id, this.name, this.cut, this.color, {this.timesWorn = 0});
+  const Garment(this.id, this.name, this.cut, this.color, {required this.photoAspect, this.timesWorn = 0, this.hasHanger = false});
   final String id;
   final String name;
   final Cut cut;
-  final Color color;
+  final Color color; // dominant colour of the photo (fallback + UI accents)
+  final double photoAspect; // width / height of the cut-out photo
   final int timesWorn;
+  final bool hasHanger; // photographed on its own hanger
 
   Slot get slot => switch (cut) {
         Cut.tee || Cut.shirt => Slot.top,
@@ -41,8 +45,10 @@ class Garment {
         Cut.bag => Slot.bag,
       };
 
-  /// width / height of the drawing box.
-  double get aspect => switch (cut) {
+  /// width / height of the drawing box: the photo's when it's loaded.
+  double get aspect => PhotoBank.photo(id) != null ? photoAspect : _vectorAspect;
+
+  double get _vectorAspect => switch (cut) {
         Cut.tee => 1 / 0.95,
         Cut.shirt => 1 / 1.08,
         Cut.blazer => 1 / 1.18,
@@ -60,18 +66,15 @@ class Garment {
 }
 
 const wardrobe = <Garment>[
-  Garment('camisa', 'Camisa de algodão', Cut.shirt, Color(0xFFEDE6D6), timesWorn: 14),
-  Garment('trico', 'Tricô canelado', Cut.tee, Color(0xFF7E8A7A), timesWorn: 9),
-  Garment('regata', 'Regata de seda', Cut.tee, Color(0xFFC9A27E), timesWorn: 3),
-  Garment('alfaiataria', 'Calça de alfaiataria', Cut.trousers, Color(0xFF8B8175), timesWorn: 11),
-  Garment('jeans', 'Jeans reto', Cut.trousers, Color(0xFF34415E), timesWorn: 22),
-  Garment('saia', 'Saia midi plissada', Cut.skirt, Color(0xFF2F5A47), timesWorn: 4),
-  Garment('blazer', 'Blazer de lã', Cut.blazer, Color(0xFF2A2D28), timesWorn: 7),
-  Garment('trench', 'Trench leve', Cut.blazer, Color(0xFFB79A72), timesWorn: 5),
-  Garment('vestido', 'Vestido de linho', Cut.dress, Color(0xFFA65F48), timesWorn: 2),
-  Garment('mocassim', 'Mocassim de couro', Cut.loafer, Color(0xFF5A3B2A), timesWorn: 18),
-  Garment('tenis', 'Tênis branco', Cut.sneaker, Color(0xFFECE8DF), timesWorn: 25),
-  Garment('bolsa', 'Bolsa estruturada', Cut.bag, Color(0xFF7A4E33), timesWorn: 12),
+  Garment('camisa', 'Camisa branca', Cut.shirt, Color(0xFFE6E4DF), photoAspect: 0.689, timesWorn: 14, hasHanger: true),
+  Garment('trico', 'Tricô de lã', Cut.tee, Color(0xFF7A4A3A), photoAspect: 1.457, timesWorn: 9),
+  Garment('alfaiataria', 'Calça de alfaiataria', Cut.trousers, Color(0xFFCBBFAE), photoAspect: 0.619, timesWorn: 11),
+  Garment('jeans', 'Jeans azul', Cut.trousers, Color(0xFF34507A), photoAspect: 0.518, timesWorn: 22),
+  Garment('blazer', 'Blazer preto', Cut.blazer, Color(0xFF232323), photoAspect: 0.744, timesWorn: 7, hasHanger: true),
+  Garment('vestido', 'Vestido de linho', Cut.dress, Color(0xFFC9D0C8), photoAspect: 0.326, timesWorn: 2, hasHanger: true),
+  Garment('mocassim', 'Mocassim de camurça', Cut.loafer, Color(0xFF9A6A3A), photoAspect: 0.726, timesWorn: 18),
+  Garment('tenis', 'Tênis branco', Cut.sneaker, Color(0xFFEDEDED), photoAspect: 1.051, timesWorn: 25),
+  Garment('bolsa', 'Bolsa de couro', Cut.bag, Color(0xFF8A4A22), photoAspect: 1.118, timesWorn: 12),
 ];
 
 Garment byId(String id) => wardrobe.firstWhere((g) => g.id == id);
@@ -113,10 +116,10 @@ final sampleLooks = <Look>[
   }, reason: 'Tecidos que aguentam caminhar e chuva fraca.'),
   Look('Jantar tranquilo', {
     Slot.onePiece: byId('vestido'),
-    Slot.outer: byId('trench'),
+    Slot.outer: byId('blazer'),
     Slot.shoes: byId('mocassim'),
     Slot.bag: byId('bolsa'),
-  }, reason: 'O linho respira; o trench resolve a noite mais fresca.'),
+  }, reason: 'O linho respira; o blazer resolve a noite mais fresca.'),
 ];
 
 /// Where each slot sits in a flat lay, as fractions of the canvas, plus a
@@ -133,8 +136,8 @@ LayPosition layFor(Slot s, {bool hasDress = false}) => switch (s) {
       Slot.top => const LayPosition(Rect.fromLTWH(0.34, 0.02, 0.44, 0.38), 0.008),
       Slot.bottom => const LayPosition(Rect.fromLTWH(0.33, 0.36, 0.30, 0.58), -0.006),
       Slot.onePiece => const LayPosition(Rect.fromLTWH(0.30, 0.04, 0.40, 0.84), 0.004),
-      Slot.shoes => const LayPosition(Rect.fromLTWH(0.64, 0.78, 0.32, 0.15), 0.02),
-      Slot.bag => const LayPosition(Rect.fromLTWH(0.66, 0.44, 0.30, 0.27), -0.015),
+      Slot.shoes => const LayPosition(Rect.fromLTWH(0.66, 0.66, 0.28, 0.30), 0.02),
+      Slot.bag => const LayPosition(Rect.fromLTWH(0.64, 0.36, 0.33, 0.28), -0.015),
     };
 
 /// Paint order: bottom layers first.
@@ -265,6 +268,12 @@ void paintGarment(Canvas canvas, Garment g, Rect rect, {double turns = 0, bool s
   canvas.translate(rect.center.dx, rect.center.dy);
   canvas.rotate(turns * 2 * math.pi);
   canvas.translate(-size.width / 2, -size.height / 2);
+  final photo = PhotoBank.photo(g.id);
+  if (photo != null) {
+    _paintPhoto(canvas, photo, size, selected: selected, lift: lift);
+    canvas.restore();
+    return;
+  }
   final body = garmentPath(g.cut, size);
   if (g.cut == Cut.bag) {
     // Handle: a stroked arc, not part of the filled body.
@@ -309,6 +318,35 @@ void paintGarment(Canvas canvas, Garment g, Rect rect, {double turns = 0, bool s
     );
   }
   canvas.restore();
+}
+
+void _paintPhoto(Canvas canvas, ui.Image img, Size size, {required bool selected, required double lift}) {
+  final src = Rect.fromLTWH(0, 0, img.width.toDouble(), img.height.toDouble());
+  final dst = Offset.zero & size;
+  // Contact shadow from the photo's own alpha: the piece rests on the table.
+  canvas.drawImageRect(
+    img,
+    src,
+    dst.shift(Offset(2 + lift * 4, 5 + lift * 10)),
+    Paint()
+      ..colorFilter = ColorFilter.mode(Color.fromARGB((90 - lift * 20).round(), 0, 0, 0), BlendMode.srcIn)
+      ..maskFilter = MaskFilter.blur(BlurStyle.normal, 5 + lift * 7)
+      ..filterQuality = FilterQuality.low,
+  );
+  canvas.drawImageRect(img, src, dst, Paint()..filterQuality = FilterQuality.medium);
+  if (selected) {
+    // Tailor's corner marks instead of a box: selection without hiding the piece.
+    final m = Paint()
+      ..color = Couture.brassText
+      ..strokeWidth = 1.6
+      ..style = PaintingStyle.stroke;
+    final r = dst.inflate(5);
+    const k = 12.0;
+    for (final (c, dx, dy) in [(r.topLeft, 1.0, 1.0), (r.topRight, -1.0, 1.0), (r.bottomLeft, 1.0, -1.0), (r.bottomRight, -1.0, -1.0)]) {
+      canvas.drawLine(c, c + Offset(k * dx, 0), m);
+      canvas.drawLine(c, c + Offset(0, k * dy), m);
+    }
+  }
 }
 
 /// A single garment as a widget (sized by its aspect ratio).

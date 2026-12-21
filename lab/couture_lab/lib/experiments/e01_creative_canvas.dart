@@ -1,10 +1,10 @@
 import 'dart:math' as math;
-import 'dart:ui' as ui;
 
 import 'package:material_ui/material_ui.dart';
 
 import '../couture/garments.dart';
 import '../couture/lab_kit.dart';
+import '../couture/photos.dart';
 import '../couture/tokens.dart';
 
 /// 01 — Creative Canvas.
@@ -96,25 +96,6 @@ class _CardPainter extends CustomPainter {
   final Look look;
   final Animation<double> chalk;
 
-  // Static layers cached per size: recorded once, replayed every frame.
-  static ui.Picture? _grain;
-  static Size? _grainSize;
-
-  ui.Picture _grainFor(Size size) {
-    if (_grain != null && _grainSize == size) return _grain!;
-    _grain?.dispose();
-    final rec = ui.PictureRecorder();
-    final c = Canvas(rec);
-    final rnd = math.Random(7);
-    final dot = Paint();
-    for (var i = 0; i < (size.width * size.height / 90).round(); i++) {
-      dot.color = (rnd.nextBool() ? Couture.bone : Couture.obsidian).withValues(alpha: 0.035 + rnd.nextDouble() * 0.04);
-      c.drawRect(Rect.fromLTWH(rnd.nextDouble() * size.width, rnd.nextDouble() * size.height, 1.2, 1.2), dot);
-    }
-    _grainSize = size;
-    return _grain = rec.endRecording();
-  }
-
   // Text is laid out once per size, never per frame (the chalk animation
   // repaints ~60×/s; TextPainter.layout in paint showed up in the profile).
   static final _text = <String, TextPainter>{};
@@ -136,8 +117,10 @@ class _CardPainter extends CustomPainter {
         topLeft: const Radius.circular(2), topRight: const Radius.circular(28), bottomLeft: const Radius.circular(28), bottomRight: const Radius.circular(2));
     canvas.save();
     canvas.clipRRect(card);
-    canvas.drawColor(const Color(0xFF1C4436), BlendMode.src);
-    canvas.drawPicture(_grainFor(size));
+    // A real walnut cutting table (CC0 scan) under a Deep Forest glaze:
+    // the grain reads, the identity colour stays.
+    canvas.drawRect(Offset.zero & size, texturePaint('black_walnut_veneer_01', scale: 0.9));
+    canvas.drawRect(Offset.zero & size, Paint()..color = Couture.deepForest.withValues(alpha: 0.78));
 
     // Giant date behind everything.
     final dateSize = size.width * 0.62;
@@ -240,19 +223,13 @@ class _CardPainter extends CustomPainter {
     final c = Offset(size.width * 0.16, size.height * 0.82);
     canvas.save();
     canvas.clipPath(Path()..addOval(Rect.fromCircle(center: c, radius: r)));
-    canvas.drawColor(const Color(0xFF8B8175), BlendMode.src);
-    final hatch = Paint()
-      ..color = const Color(0xFF6F665B)
-      ..strokeWidth = 2;
-    for (var x = -r * 2; x < r * 2; x += 5) {
-      canvas.drawLine(c + Offset(x, -r), c + Offset(x + r * 2, r), hatch);
-    }
+    canvas.drawRect(Rect.fromCircle(center: c, radius: r), texturePaint('poly_wool_herringbone', scale: 1.1));
     canvas.restore();
     canvas.drawCircle(c, r + 3, Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1
       ..color = Couture.bone.withValues(alpha: 0.7));
-    final t = _tp('swatch', size, () => TextSpan(text: 'sarja de lã', style: sans(10.5, color: Couture.bone, weight: FontWeight.w600)));
+    final t = _tp('swatch', size, () => TextSpan(text: 'lã espinha de peixe', style: sans(10.5, color: Couture.bone, weight: FontWeight.w600)));
     t.paint(canvas, c + Offset(r + 8, -t.height / 2));
   }
 
